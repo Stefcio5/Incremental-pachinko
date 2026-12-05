@@ -9,7 +9,7 @@ public class ExponentialFormula : UpgradeFormula
 
     [SerializeField] private ExponentMode exponentMode;
     [SerializeField] private BigDouble _exponent = 1.15;
-    [SerializeField] public BigDouble Exponent { get => _exponent; private set => _exponent = value; }
+    public BigDouble Exponent { get => _exponent; private set => _exponent = value; }
     [SerializeField] private bool _useLevelOffset = false;
     [SerializeField] private BigDouble _levelOffset = 0;
 
