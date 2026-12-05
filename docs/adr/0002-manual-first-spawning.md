@@ -1,0 +1,3 @@
+# Spawn jest manual-first, a automatyzacja jest odblokowaniem
+
+Podstawą pętli jest ręczny spawn przez trzymanie spacji; pojedyncze kliknięcia nie spawnują kul, lecz ładują ograniczony i opadający bez klikania Spawn Boost wspólny dla Manual Spawning oraz Auto Spawn. Oba tryby korzystają ze wspólnego Spawn Interval i niezależnych timerów, a Auto Spawn odblokowuje jednorazowy prestige upgrade za Prestige Points, wspólny dla wszystkich plansz i przetrwający Layer Reset. Łączy to aktywną grę na starcie z późniejszą progresją idle; wspólny Active Ball Limit i wpływ boosta na oba tryby pozostają do walidacji pod kątem braku blokad, czytelności i unikania obowiązkowego spamowania.
