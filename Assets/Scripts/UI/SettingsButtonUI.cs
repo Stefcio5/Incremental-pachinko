@@ -3,7 +3,8 @@ using UnityEngine;
 
 public class SettingsButtonUI : MonoBehaviour
 {
-    [SerializeField] private float _scaleOnHover = .6f;
+    // The button art is authored at 0.5 local scale; 0.6 is a 20% hover lift.
+    [SerializeField] private float _scaleOnHover = 0.6f;
     [SerializeField] private float _rotationDuration = 10f;
 
     private Vector3 _originalScale;

@@ -38,15 +38,19 @@ public class GameHeaderUI : MonoBehaviour
 
     private void UpdateUI()
     {
-        _pointsText.text = $"Points: {DataController.Instance.CurrentGameData.points.Notate()}";
-        _prestigePointsText.text = $"Prestige Points: {DataController.Instance.CurrentGameData.prestigePoints.Notate()} (+{DataController.Instance.CalculatePrestige().Notate()})";
-        _pointsToPrestigeText.text = $"Next prestige point: {DataController.Instance.PointsToNextPrestige().Notate()}";
+        _pointsText.text =
+            $"<size=20><color=#9AA3AE>POINTS</color></size>\n<size=40>{DataController.Instance.CurrentGameData.points.Notate()}</size>";
+        _prestigePointsText.text =
+            $"<size=14><color=#9AA3AE>PRESTIGE POINTS</color></size>\n<size=24>{DataController.Instance.CurrentGameData.prestigePoints.Notate()}</size> <size=16><color=#9AA3AE>(+{DataController.Instance.CalculatePrestige().Notate()})</color></size>";
+        _pointsToPrestigeText.text =
+            $"<size=14><color=#9AA3AE>NEXT PRESTIGE POINT</color></size>  <size=18>{DataController.Instance.PointsToNextPrestige().Notate()}</size>";
         _prestigeButton.interactable = DataController.Instance.CalculatePrestige() >= 1;
     }
 
     private void UpdateBallCountUI(BigDouble currentCount)
     {
-        _ballCountText.text = $"Balls: {currentCount.Notate()} / {_ballSpawnCounter.MaxCount.DisplayValue.Notate()}";
+        _ballCountText.text =
+            $"<color=#9AA3AE>BALLS</color>  <b>{currentCount.Notate()}</b> / {_ballSpawnCounter.MaxCount.DisplayValue.Notate()}";
     }
     private void OnDestroy()
     {

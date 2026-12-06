@@ -1,4 +1,5 @@
 using System;
+using BreakInfinity;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +21,7 @@ public class BuyAmountController : MonoBehaviour
             _currentBuyAmountStrategy = _buyAmountStrategies[0];
         }
 
+        _currentBuyAmountIndex = Mathf.Max(0, Array.IndexOf(_buyAmountStrategies, _currentBuyAmountStrategy));
         UpdateButtonText();
         _button.onClick.AddListener(SwitchStrategy);
     }
@@ -39,7 +41,7 @@ public class BuyAmountController : MonoBehaviour
 
     private void UpdateButtonText()
     {
-        _buttonText.text = $"{_currentBuyAmountStrategy.name}";
+        _buttonText.text = $"×{_currentBuyAmountStrategy.GetBuyAmount().Notate()}";
     }
 
     void OnDestroy()

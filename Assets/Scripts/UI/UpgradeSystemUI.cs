@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using System.Linq;
 
 public class UpgradeSystemUI : MonoBehaviour
@@ -12,6 +14,7 @@ public class UpgradeSystemUI : MonoBehaviour
 
     private List<UpgradeUI> _upgradeUIs = new();
     private bool _initialized;
+    private TextMeshProUGUI _emptyState;
 
     private void Awake()
     {
@@ -20,9 +23,14 @@ public class UpgradeSystemUI : MonoBehaviour
 
     private IEnumerator InitializeWhenReady()
     {
-        // Wait for UpgradeManager and DataController to be ready.
-        yield return new WaitUntil(() => UpgradeManager.Instance != null && DataController.Instance != null);
-        yield return null;
+        // Wait until both systems have actually finished loading their data.
+        // Checking only for Instance != null runs before UpgradeManager fills its upgrade list.
+        yield return new WaitUntil(() =>
+            UpgradeManager.Instance != null &&
+            UpgradeManager.Instance.IsInitialized &&
+            DataController.Instance != null &&
+            DataController.Instance.IsInitialized);
+
         _initialized = true;
         UpdateUI();
         Debug.Log($"UpgradeSystemUI initialized for type: {_upgradeType}");
@@ -41,6 +49,9 @@ public class UpgradeSystemUI : MonoBehaviour
         int upgradeCount = upgrades.Count;
 
         Debug.Log($"Updating UI for {_upgradeType}, found {upgradeCount} upgrades");
+
+        EnsureEmptyState();
+        _emptyState.gameObject.SetActive(upgradeCount == 0);
 
         // Ensure we have exactly as many UpgradeUI objects as upgrades.
         // If there are fewer UI elements than upgrades, instantiate the missing ones.
@@ -80,5 +91,31 @@ public class UpgradeSystemUI : MonoBehaviour
                 _upgradeUIs[i].gameObject.SetActive(false);
             }
         }
+    }
+
+    private void EnsureEmptyState()
+    {
+        if (_emptyState != null) return;
+
+        var emptyStateObject = new GameObject("Empty State", typeof(RectTransform), typeof(TextMeshProUGUI));
+        emptyStateObject.transform.SetParent(_upgradeListContainer, false);
+
+        _emptyState = emptyStateObject.GetComponent<TextMeshProUGUI>();
+        var templateText = _upgradeUIPrefab != null ? _upgradeUIPrefab.GetComponentInChildren<TextMeshProUGUI>(true) : null;
+        if (templateText != null)
+        {
+            _emptyState.font = templateText.font;
+        }
+
+        _emptyState.text = "No upgrades available yet";
+        _emptyState.fontSize = 20f;
+        _emptyState.alignment = TextAlignmentOptions.Center;
+        _emptyState.color = new Color(0.64f, 0.67f, 0.71f, 1f);
+        _emptyState.raycastTarget = false;
+
+        var layoutElement = emptyStateObject.AddComponent<LayoutElement>();
+        layoutElement.preferredHeight = 80f;
+
+        emptyStateObject.SetActive(false);
     }
 }
