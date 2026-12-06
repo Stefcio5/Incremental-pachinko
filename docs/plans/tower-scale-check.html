@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<title>Pachinko Tower v4 — sprawdzenie skali w Unity</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:26px 30px 44px; background:#0b0d11; color:#e6e9ef;
+         font:14px/1.55 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size:21px; margin:0 0 4px; font-weight:600; }
+  h2 { font-size:15px; margin:26px 0 10px; color:#cfd8e5; font-weight:600; }
+  .sub { color:#8d9bb0; margin:0 0 18px; max-width:940px; }
+  .card { background:#0f131a; border:1px solid #1d2531; border-radius:14px; padding:14px 16px; }
+  svg { display:block; width:100%; height:auto; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; }
+  th, td { text-align:left; padding:6px 10px; border-bottom:1px solid #1d2531; }
+  th { color:#8d9bb0; font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; }
+  td { color:#c3cedd; }
+  td.num { color:#fff; font-variant-numeric:tabular-nums; }
+  td.bad { color:#ff9b8f; }
+  td.ok { color:#8ee08e; }
+  ul { margin:0; padding-left:18px; color:#a9b6c8; font-size:13px; }
+  li { margin:5px 0; }
+  li b { color:#dbe4ef; }
+  code { background:#151b25; padding:1px 5px; border-radius:4px; color:#a8c7ff; font-size:12.5px; }
+</style>
+</head>
+<body>
+
+<h1>Pachinko Tower v4 — czy to się mieści w grze?</h1>
+<p class="sub">
+  Twój schemat jest w skali 240 × 420 (proporcja 0,57 — pion). Base Board to 40 × 36 (1,11 — poziom), a gra jest w 16:9.
+  Poniżej: Twój układ przeliczony na jednostki świata Unity (240 px = 40 j., czyli 1 px = 0,1667 j.) i wstawiony w obecny kadr kamery.
+</p>
+
+<div class="card">
+  <svg id="cmp" viewBox="0 0 1130 800"></svg>
+</div>
+
+<h2>Przeliczenie na jednostki świata</h2>
+<div class="card">
+  <table>
+    <tr><th>Element</th><th>W rysunku</th><th>W Unity</th><th>Base Board dziś</th></tr>
+    <tr><td>Szerokość planszy</td><td class="num">240 px</td><td class="num">40 j.</td><td class="num ok">40 j. — zgadza się</td></tr>
+    <tr><td>Wysokość planszy</td><td class="num">420 px</td><td class="num">70 j.</td><td class="num bad">36 j. — prawie 2× więcej</td></tr>
+    <tr><td>Rozstaw kołków</td><td class="num">24 px</td><td class="num">4,0 j.</td><td class="num">2,0 j.</td></tr>
+    <tr><td>Średnica kulki (wnioskowana)</td><td class="num">≈4,6 px</td><td class="num">0,77 j.</td><td class="num ok">0,8 j. — zgadza się</td></tr>
+    <tr><td>Otwór nad spiralą</td><td class="num">10 px</td><td class="num">1,67 j.</td><td class="num ok">2,1 średnicy — zgodne z Twoją notatką</td></tr>
+    <tr><td>Counter (Twój)</td><td class="num">22,2 × 14 px</td><td class="num">3,7 × 2,3 j.</td><td class="num">Green 16 × 4 j.</td></tr>
+    <tr><td>Spirala</td><td class="num">64 px / 3 zwoje</td><td class="num">10,7 j.</td><td class="num">—</td></tr>
+  </table>
+  <p class="sub" style="margin:12px 0 0">
+    Wniosek: Twoja geometria jest <b>wewnętrznie spójna</b> — kulka, otwór i counter trzymają się tych samych proporcji co Base Board.
+    Problem nie jest w skali elementów, tylko w <b>wysokości całości</b>.
+  </p>
+</div>
+
+<h2>Co to znaczy dla kadru</h2>
+<div class="card">
+  <ul>
+    <li><b>Kadr dziś:</b> kamera ortho size 25 pokazuje 88,9 × 50 jednostek. Wieża ma 70 j. wysokości — <b>wystaje 10 j. góry i 10 j. dołu</b>.</li>
+    <li><b>Żeby ją zmieścić:</b> ortho size 35 → kadr 124 × 70 j. Wtedy każda plansza (40 j.) zajmuje <b>32% szerokości</b> ekranu — na 1080p to ~617 px, a kulka ma ~12 px. Zmieści się, ale zrobi się ciasno i dużo pustego pola po bokach.</li>
+    <li><b>Alternatywa:</b> zostawić ortho 25 i <b>przewijać kamerę po wieży</b> (góra / dół). Wtedy nie widzisz wyniku na dole, kiedy patrzysz na wejścia — a właśnie to jest sedno Twojego układu (kula jedzie 4–5 s przez całą wieżę).</li>
+    <li><b>Alternatywa:</b> przełożyć wieżę na <b>dwie kolumny po 20 j.</b> szerokości każda — wtedy mieści się w 50 j. wysokości przy proporcji zbliżonej do Base Board. Kosztuje to przeprojektowanie przejść między sekcjami.</li>
+  </ul>
+</div>
+
+<script>
+/* ---------- skala: rysunek 240×420 px → 40×70 jednostek → 10 px/j. ---------- */
+const OX = 76, OY = 40;                  // lewy-górny róg wieży na ekranie
+const S = 1.6667;                        // px rysunku → px ekranu (40 j. / 240 px × 10)
+const SX = x => OX + x * S;
+const SY = y => OY + y * S;              // schemat jest w SVG: y rośnie w dół
+const n = v => Math.round(v * 100) / 100;
+
+const COL = { g:'#50d800', b:'#009cfd', o:'#ffa125', r:'#ff564c', y:'#ffc800', p:'#a56bff', c:'#3cd6e6' };
+
+const rect = (x, y, w, h, c, o = .35, rx = 2) =>
+  `<rect x="${n(SX(x))}" y="${n(SY(y))}" width="${n(w * S)}" height="${n(h * S)}"
+         rx="${rx}" fill="${c}" fill-opacity="${o}" stroke="${c}" stroke-width=".8"/>`;
+const wallLn = (x1, y1, x2, y2, t = 3, extra = '') =>
+  `<line x1="${n(SX(x1))}" y1="${n(SY(y1))}" x2="${n(SX(x2))}" y2="${n(SY(y2))}"
+         stroke="#7d8797" stroke-width="${n(t * S * .6)}" stroke-linecap="round" ${extra}/>`;
+const pegD = (x, y) => `<circle cx="${n(SX(x))}" cy="${n(SY(y))}" r="2" fill="#ccd5e2" opacity=".85"/>`;
+const mill = (x, y, r) =>
+  `<circle cx="${n(SX(x))}" cy="${n(SY(y))}" r="${n(r * S)}" fill="#ffa125" fill-opacity=".15"
+           stroke="#ffa125" stroke-width="1.2"/>`
+  + `<line x1="${n(SX(x - r))}" y1="${n(SY(y))}" x2="${n(SX(x + r))}" y2="${n(SY(y))}" stroke="#ffa125" stroke-width="1.2"/>`
+  + `<line x1="${n(SX(x))}" y1="${n(SY(y - r))}" x2="${n(SX(x))}" y2="${n(SY(y + r))}" stroke="#ffa125" stroke-width="1.2"/>`;
+
+function grid(y0, y1, dy, x0, x1, dx) {
+  let s = '', i = 0;
+  for (let y = y0; y <= y1; y += dy, i++)
+    for (let x = x0 + (i % 2 ? dx / 2 : 0); x <= x1; x += dx) s += pegD(x, y);
+  return s;
+}
+function spiral(cx, y0, y1) {
+  let d = '';
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, a = t * Math.PI * 6;
+    d += `${i ? 'L' : 'M'}${n(SX(cx + 13 * Math.sin(a)))} ${n(SY(y0 + t * (y1 - y0)))} `;
+  }
+  return `<path d="${d}" fill="none" stroke="${COL.p}" stroke-width="2" stroke-linecap="round" opacity=".85"/>`;
+}
+function entry(cx, gate) {
+  return wallLn(cx - 22, 129, cx - 5, 123, 2.4) + wallLn(cx + 22, 129, cx + 5, 123, 2.4)
+    + `<ellipse cx="${n(SX(cx))}" cy="${n(SY(123))}" rx="${n(5 * S)}" ry="${n(1.6 * S)}"
+                fill="none" stroke="${COL.y}" stroke-width="1.2" stroke-dasharray="2 2"/>`
+    + `<path d="M${n(SX(cx - 4))} ${n(SY(110))} L${n(SX(cx))} ${n(SY(117))} L${n(SX(cx + 4))} ${n(SY(110))}Z"
+              fill="#7d8797"/>`
+    + (gate ? wallLn(cx - 5, 123, cx + 5, 123, 2.6, `style="stroke:${COL.c}"`) : '');
+}
+
+let s = '';
+s += `<rect x="${OX}" y="${OY}" width="${n(40 * 10)}" height="${n(70 * 10)}"
+              fill="#070910" stroke="#2b3444" stroke-width="1.2"/>`;
+
+// 1 · pole kołków
+s += rect(70, 6, 100, 5, '#9db4d0', .6, 2.5);
+s += grid(22, 58, 12, 16, 224, 24);
+// tulipany
+for (const tx of [34, 206]) {
+  s += rect(tx - 12, 88, 24, 14, COL.c, .18, 3)
+    + wallLn(tx - 12, 84, tx - 4, 94, 1.8) + wallLn(tx + 12, 84, tx + 4, 94, 1.8);
+}
+s += grid(86, 98, 12, 76, 164, 24);
+// ścieżki tulipan → bramka
+s += `<path d="M${n(SX(34))} ${n(SY(102))} Q${n(SX(40))} ${n(SY(115))} ${n(SX(50))} ${n(SY(126))}"
+             fill="none" stroke="${COL.c}" stroke-width="1" stroke-dasharray="3 2"/>`
+  + `<path d="M${n(SX(206))} ${n(SY(102))} Q${n(SX(200))} ${n(SY(115))} ${n(SX(190))} ${n(SY(126))}"
+             fill="none" stroke="${COL.c}" stroke-width="1" stroke-dasharray="3 2"/>`;
+// 3 · wejścia + spirale
+s += entry(50, 1) + entry(120, 0) + entry(190, 1);
+s += spiral(50, 132, 196) + spiral(120, 132, 196) + spiral(190, 132, 196);
+// 4 · sloty
+s += rect(50 - 17, 200, 34, 12, COL.o, .45) + rect(120 - 17, 200, 34, 12, COL.y, .45)
+  + rect(190 - 17, 200, 34, 12, COL.b, .45);
+// 5 · tory z przerwami
+s += wallLn(36, 224, 64, 233, 2.6) + wallLn(76, 236.5, 100, 244, 2.6)
+  + wallLn(204, 224, 176, 233, 2.6) + wallLn(164, 236.5, 140, 244, 2.6);
+s += `<path d="M${n(SX(114))} ${n(SY(228))} L${n(SX(120))} ${n(SY(234))} L${n(SX(126))} ${n(SY(228))}Z"
+             fill="${COL.p}" fill-opacity=".5" stroke="${COL.p}"/>`;
+s += mill(112, 252, 8) + mill(128, 252, 8);
+s += grid(236, 248, 12, 56, 188, 32);
+s += wallLn(8, 268, 60, 276.7, 2.6, 'stroke-dasharray="5 3"')
+  + wallLn(74, 279, 140, 290, 2.6, 'stroke-dasharray="5 3"')
+  + wallLn(232, 268, 180, 276.7, 2.6, 'stroke-dasharray="5 3"')
+  + wallLn(166, 279, 100, 290, 2.6, 'stroke-dasharray="5 3"');
+s += `<line x1="${n(SX(70))}" y1="${n(SY(238))}" x2="${n(SX(70))}" y2="${n(SY(272))}"
+             stroke="${COL.r}" stroke-width="1" stroke-dasharray="2 2"/>`
+  + `<line x1="${n(SX(170))}" y1="${n(SY(238))}" x2="${n(SX(170))}" y2="${n(SY(272))}"
+             stroke="${COL.r}" stroke-width="1" stroke-dasharray="2 2"/>`;
+s += mill(150, 288, 8) + mill(90, 288, 8);
+// 6 · gęste kołki + countery
+s += grid(306, 362, 12, 16, 208, 24);
+const seg = ['r','o','b','g','y','g','b','o','r'], cw = 200 / seg.length;
+seg.forEach((c, i) => s += rect(12 + i * cw + .5, 388, cw - 1, 14, COL[c], .45, 2));
+// prawa ściana
+s += wallLn(228, 380, 228, 24, 2.4);
+
+/* ---------- kadr kamery (ortho 25 → 88,9 × 50 j. = 889 × 500 px) ---------- */
+const FX = 36, FY = 145, FW = 889, FH = 500;
+s += `<rect x="${FX}" y="${FY}" width="${FW}" height="${FH}" fill="none"
+              stroke="#4f8cff" stroke-width="1.6" stroke-dasharray="7 5"/>`;
+s += `<text x="${FX + 4}" y="22" fill="#6b8fd0" font-size="11">
+        kadr kamery (ortho 25): 88,9 × 50 j. — wieża ma 70 j., więc wystaje ~10 j. z każdej strony
+      </text>`;
+
+/* strzałki przepełnienia */
+const over = (y, label) => `<line x1="${FX + FW + 14}" y1="${y}" x2="${FX + FW + 40}" y2="${y}"
+        stroke="#ff564c" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <text x="${FX + FW + 46}" y="${y + 4}" fill="#ff8a80" font-size="10">${label}</text>`;
+s += over(FY, `▲ ${Math.round((FY - OY) / 10)} j. ponad kadr`);
+s += over(FY + FH, `▼ ${Math.round((OY + 700 - FY - FH) / 10)} j. pod kadrem`);
+
+/* ---------- Base Board obok, dla porównania ---------- */
+const BX = 500, BY = 215, BW = 400, BH = 360;
+s += `<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="#070910" stroke="#3a4557" stroke-width="1.2"/>`;
+const bank = [[-20,-16,'#ff564c'],[-16,-9,'#009cfd'],[-7,7,'#50d800'],[9,16,'#009cfd'],[16,20,'#ff564c']];
+for (const [a, b, c] of bank) {
+  s += `<rect x="${n(BX + (a + 20) * 10)}" y="${BY + 320}" width="${n((b - a) * 10)}" height="40"
+                fill="${c}55" stroke="${c}" stroke-width=".7"/>`;
+}
+for (let r = 0; r < 8; r++) for (let c = 0; c < 11; c++) {
+  s += `<circle cx="${n(BX + 30 + c * 34)}" cy="${n(BY + 60 + r * 26)}" r="2.4" fill="#ccc" opacity=".35"/>`;
+}
+s += `<rect x="${BX + 180}" y="${BY + 8}" width="40" height="6" rx="3" fill="rgba(200,215,235,.6)"/>`;
+s += `<text x="${BX + BW / 2}" y="${BY + BH + 20}" fill="#8fa0b8" font-size="12" text-anchor="middle">Base Board — 40 × 36 j.</text>`;
+s += `<text x="${OX + 200}" y="${OY + 712}" fill="#8fa0b8" font-size="12" text-anchor="middle">Twój Tower v4 — 40 × 70 j.</text>`;
+
+document.getElementById('cmp').innerHTML = s;
+</script>
+</body>
+</html>

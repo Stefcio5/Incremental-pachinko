@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<title>Stock Board — warianty układu</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:26px 30px 40px; background:#0b0d11; color:#e6e9ef;
+         font:14px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  h1 { font-size:21px; margin:0 0 4px; letter-spacing:.2px; font-weight:600; }
+  h2 { font-size:15px; margin:30px 0 10px; color:#cfd8e5; font-weight:600; }
+  .sub { color:#8d9bb0; margin:0 0 18px; max-width:900px; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; align-items:center;
+            padding:10px 14px; background:#111620; border:1px solid #1e2632;
+            border-radius:10px; margin-bottom:22px; font-size:12.5px; color:#b3bfd0; }
+  .sw { display:inline-flex; align-items:center; gap:6px; }
+  .chip { width:13px; height:13px; border-radius:3px; display:inline-block; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); gap:18px; }
+  .card { background:#0f131a; border:1px solid #1d2531; border-radius:14px; padding:14px 16px 16px; }
+  .card h3 { margin:0 0 2px; font-size:16px; font-weight:600; }
+  .card .tag { color:#7d8ca2; font-size:12px; margin:0 0 6px; }
+  .card p.pitch { color:#c8d3e1; margin:6px 0 8px; font-size:13px; }
+  .card ul { margin:0; padding-left:17px; color:#94a2b6; font-size:12.5px; }
+  .card li { margin:2px 0; }
+  .card li b { color:#c3cedd; font-weight:600; }
+  svg { display:block; width:100%; height:auto; }
+  .wide { grid-column:1/-1; }
+  .note { color:#8d9bb0; font-size:12.5px; margin-top:10px; }
+  .note b { color:#c3cedd; }
+</style>
+</head>
+<body>
+
+<h1>Stock Board — cztery warianty układu</h1>
+<p class="sub">
+  Rysunki w skali 1:1 w jednostkach planszy (<b>40 szer. × 36 wys.</b>). Oś pionowa = Y, pozioma = Z — dokładnie jak w scenie.
+  Dla porównania Base Board: 7 counterów w jednym ciągłym rzędzie na dole (Green 16 / Blue 5 / Orange 4 / Red 3), szczelnie od −20 do +20, plus gęste pole 246 pinów i 364 zębów.
+</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+    <rect width="6" height="6" fill="rgba(255,86,76,.10)"/>
+    <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,86,76,.55)" stroke-width="1.6"/>
+  </pattern>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M 0 1 L 9 5 L 0 9 z" fill="#9fd0ff"/>
+  </marker>
+</defs></svg>
+
+<div class="legend">
+  <span class="sw"><span class="chip" style="background:#50ff00;opacity:.6"></span> Green counter</span>
+  <span class="sw"><span class="chip" style="background:#009cfd;opacity:.6"></span> Blue</span>
+  <span class="sw"><span class="chip" style="background:#ffa125;opacity:.6"></span> Orange</span>
+  <span class="sw"><span class="chip" style="background:#ff564c;opacity:.6"></span> Red</span>
+  <span class="sw"><span class="chip" style="background:#ffd000;opacity:.6"></span> Gold (rzadki)</span>
+  <span class="sw"><span class="chip" style="background:#ccd5e2;border-radius:50%"></span> pin</span>
+  <span class="sw"><span class="chip" style="background:#7d8797"></span> ściana / przegroda / pochyłość</span>
+  <span class="sw"><span class="chip" style="background:#ff564c;background-image:repeating-linear-gradient(45deg,#ff564c55 0 2px,transparent 2px 5px)"></span> dren (ground, bez wypłaty)</span>
+  <span class="sw"><span style="display:inline-block;width:15px;height:15px;border-radius:50%;border:2px solid #9fb0c8;position:relative;top:3px"></span> młyn / bumper (obraca się)</span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<h2>Kompozycja: dwie plansze w jednym kadrze</h2>
+<div class="card wide" style="max-width:100%">
+  <svg id="compose" viewBox="0 0 560 330" style="max-width:1040px"></svg>
+  <p class="note" id="composeNote"></p>
+</div>
+
+<script>
+/* ---------- geometria planszy ---------- */
+const U = 10, X0 = 10, BW = 40, BH = 36, VW = 420, VH = 400;
+const HEX = { green:'#50ff00', blue:'#009cfd', orange:'#ffa125', red:'#ff564c', gold:'#ffd000' };
+const WALL = '#7d8797', PEG = '#ccd5e2';
+const Z = z => X0 + (z + 20) * U;
+const Y = y => 20 + (BH - y) * U;
+const n = v => Math.round(v * 100) / 100;
+
+function rectZ(z0, z1, y0, y1, fill, extra = '') {
+  const zx = Math.min(z0, z1), zy = Math.max(y0, y1);
+  return `<rect x="${n(Z(zx))}" y="${n(Y(zy))}" width="${n(Math.abs(z1 - z0) * U)}"
+          height="${n(Math.abs(y1 - y0) * U)}" fill="${fill}" ${extra}/>`;
+}
+function counter(z0, z1, color, y0 = 0, h = 4) {
+  const hex = HEX[color];
+  const body = rectZ(z0, z1, y0, y0 + h, hex + '66',
+    `stroke="${hex}" stroke-width="1.4" rx="1.5"`);
+  const w = Math.abs(z1 - z0);
+  const label = w >= 3.4
+    ? `<text x="${n(Z((z0 + z1) / 2))}" y="${n(Y(y0 + h / 2) + 1)}" fill="rgba(255,255,255,.82)"
+             font-size="8.5" letter-spacing=".6" text-anchor="middle">${color.toUpperCase()}</text>`
+    : '';
+  return body + label;
+}
+function pin(z, y, r = 1.9) {
+  return `<circle cx="${n(Z(z))}" cy="${n(Y(y))}" r="${r}" fill="${PEG}" opacity=".88"/>`;
+}
+function pinGrid(y0, y1, dy, z0, z1, dz, stagger = true) {
+  const ya = Math.min(y0, y1), yb = Math.max(y0, y1);
+  let s = '', i = 0;
+  for (let y = ya; y <= yb + 1e-6; y += dy, i++) {
+    const off = stagger && (i % 2) ? dz / 2 : 0;
+    for (let z = z0 + off; z <= z1 + 1e-6; z += dz) s += pin(z, y);
+  }
+  return s;
+}
+function wall(z0, z1, y0, y1) { return rectZ(z0, z1, y0, y1, WALL, 'rx="1"'); }
+function divider(z, y0, y1, th = .35) { return wall(z - th / 2, z + th / 2, y0, y1); }
+function slope(z0, y0, z1, y1, th = .5) {
+  return `<line x1="${n(Z(z0))}" y1="${n(Y(y0))}" x2="${n(Z(z1))}" y2="${n(Y(y1))}"
+          stroke="${WALL}" stroke-width="${n(th * U)}" stroke-linecap="round"/>`;
+}
+function mill(cz, cy, r = 1.5) {
+  const cx = Z(cz), cyy = Y(cy), rr = r * U;
+  let s = `<circle cx="${n(cx)}" cy="${n(cyy)}" r="${n(rr)}" fill="rgba(150,180,255,.10)"
+                  stroke="#9fb0c8" stroke-width="1.6"/>`;
+  for (let a = 0; a < 4; a++) {
+    const ang = a * Math.PI / 4 + .35;
+    s += `<line x1="${n(cx - rr * Math.cos(ang))}" y1="${n(cyy - rr * Math.sin(ang))}"
+                x2="${n(cx + rr * Math.cos(ang))}" y2="${n(cyy + rr * Math.sin(ang))}"
+                stroke="#a8b8cc" stroke-width="2.6" stroke-linecap="round"/>`;
+  }
+  return s + `<circle cx="${n(cx)}" cy="${n(cyy)}" r="2.4" fill="#a8b8cc"/>`;
+}
+function drain(z0, z1) {
+  return `<rect x="${n(Z(z0))}" y="${n(Y(0))}" width="${n((z1 - z0) * U)}" height="9"
+                 fill="url(#hatch)" stroke="#ff564c" stroke-width="1"/>`;
+}
+function frame() {
+  let s = `<rect x="${X0}" y="20" width="${BW * U}" height="${BH * U}"
+                 fill="#070910" stroke="#242c38" stroke-width="1.5"/>`;
+  for (let y = 0; y <= 36; y += 4) {
+    s += `<line x1="${X0 - 4}" y1="${n(Y(y))}" x2="${X0}" y2="${n(Y(y))}" stroke="#2a3442"/>`
+      + `<text x="${X0 - 7}" y="${n(Y(y) + 3)}" fill="#5d6b7f" font-size="8" text-anchor="end">${y}</text>`;
+  }
+  return s;
+}
+function spawnBar(halfWidth = 10) {
+  return `<rect x="${n(Z(-halfWidth))}" y="${n(Y(35.5) - 3)}" width="${n(halfWidth * 2 * U)}" height="6"
+                 rx="3" fill="rgba(190,210,235,.55)"/>`
+    + `<text x="${n(Z(0))}" y="${n(Y(35.5) - 7)}" fill="#6f7f95" font-size="8"
+             text-anchor="middle">pasek Spawn Range</text>`;
+}
+
+/* ---------- warianty ---------- */
+function drawA() {
+  let s = '';
+  s += counter(-20, -16, 'red') + counter(-16, -9, 'blue');
+  s += counter(-7, 7, 'green') + counter(9, 16, 'blue') + counter(16, 20, 'red');
+  s += drain(-9, -7) + drain(7, 9);
+  s += wall(-18, -8, 10, 10.35) + wall(8, 18, 10, 10.35);
+  s += counter(-18, -11, 'orange', 10.35) + counter(11, 18, 'orange', 10.35);
+  s += wall(-1.5, 1.5, 8, 10.35) + counter(-0.9, 0.9, 'gold', 10.35);
+  s += pinGrid(32.0, 22.4, 1.9, -19, 19, 3.8);
+  s += pinGrid(6.2, 9.4, 1.6, -6.4, 6.4, 3.2);
+  s += mill(0, 18.4, 1.7);
+  s += slope(-8, 9.7, -6.6, 8.8, .45) + slope(8, 9.7, 6.6, 8.8, .45);
+  s += spawnBar(10);
+  return s;
+}
+function drawB() {
+  let s = '';
+  s += slope(-9.5, 22, 0, 29.5, .7) + slope(9.5, 22, 0, 29.5, .7);
+  s += divider(0, 8, 22, .7);
+  s += pinGrid(14, 21.0, 1.8, -19, -1.6, 3.6) + pinGrid(14, 21.0, 1.8, 1.6, 19, 3.6);
+  s += pinGrid(10.6, 12.4, 1.8, -19, -1.6, 3.6) + pinGrid(10.6, 12.4, 1.8, 1.6, 19, 3.6);
+  s += mill(-7, 24.8, 1.7) + mill(7, 24.8, 1.7);
+  s += counter(-20, -16, 'red') + drain(-16, -15) + counter(-15, -10, 'orange');
+  s += counter(-10, -6.4, 'blue') + counter(-6.4, -0.9, 'green') + counter(-0.9, 0.9, 'gold');
+  s += counter(0.9, 6.4, 'green') + counter(6.4, 10, 'blue') + counter(10, 15, 'orange');
+  s += drain(15, 16) + counter(16, 20, 'red');
+  s += pin(0, 6.3) + pin(-0.9, 5.2) + pin(0.9, 5.2);
+  s += spawnBar(3);
+  return s;
+}
+function drawC() {
+  let s = '';
+  for (const z of [-15.4, -11, -6.6, -2.2, 2.2, 6.6, 11, 15.4]) s += divider(z, 10, 27, .32);
+  s += counter(-20, -18.6, 'gold') + drain(-18.4, -15.4);
+  s += counter(-15.4, -11, 'orange') + counter(-11, -6.6, 'red') + counter(-6.6, -2.2, 'blue');
+  s += counter(-2.2, 2.2, 'green');
+  s += counter(2.2, 6.6, 'blue') + counter(6.6, 11, 'red') + counter(11, 15.4, 'orange');
+  s += drain(15.4, 18.4) + counter(18.6, 20, 'gold');
+  s += pinGrid(33.4, 28.4, 1.7, -18, 18, 3.6);
+  s += mill(-11, 31.6, 1.5) + mill(11, 31.6, 1.5);
+  s += pin(0, 31.6);
+  s += spawnBar(6);
+  return s;
+}
+function drawD() {
+  let s = '';
+  const arcs = [[5.5, 210, 330, 10], [9.5, 208, 332, 9], [13.5, 205, 335, 8]];
+  for (const [r, a0, a1, step] of arcs) {
+    for (let a = a0; a <= a1; a += step) {
+      const rad = a * Math.PI / 180;
+      s += pin(r * Math.cos(rad), 30 + r * Math.sin(rad));
+    }
+  }
+  s += mill(0, 13.0, 1.9) + mill(-6.6, 20.5, 1.3) + mill(6.6, 20.5, 1.3);
+  s += drain(-20, -18) + counter(-18, -14, 'orange') + counter(-14, -8, 'blue');
+  s += counter(-8, -1, 'green') + counter(-1, 1, 'gold');
+  s += counter(1, 8, 'green') + counter(8, 14, 'blue') + counter(14, 18, 'orange');
+  s += drain(18, 20);
+  let spiral = '';
+  const pts = [];
+  for (let i = 0; i <= 44; i++) {
+    const t = i / 44;
+    const ang = -Math.PI * 0.15 + t * Math.PI * 5;
+    const rx = 2.7 - t * 0.8, ry = 1.05 - t * 0.2;
+    pts.push([-16.2 + rx * Math.sin(ang), 33.6 - t * 9.5 + ry * Math.cos(ang)]);
+  }
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'} ${n(Z(p[0]))} ${n(Y(p[1]))}`).join(' ');
+  spiral += `<path d="${d}" fill="none" stroke="#9fd0ff" stroke-width="2.6"
+                    stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>`;
+  const last = pts[pts.length - 1];
+  spiral += `<path d="M ${n(Z(last[0]))} ${n(Y(last[1]))} l 12 -9"
+                    stroke="#9fd0ff" stroke-width="2" fill="none" marker-end="url(#arrow)"/>`;
+  s += spiral;
+  s += `<text x="${n(Z(-16.2))}" y="${n(Y(19.4))}" fill="#7fb8e8" font-size="8" text-anchor="middle">spirala 3D</text>`;
+  s += slope(15.5, 32.5, 12.5, 26.5, .45);
+  s += spawnBar(8);
+  return s;
+}
+
+const VARIANTS = [
+  {
+    id: 'A', title: 'A — Piętra', tag: 'dwa poziomy counterów',
+    pitch: 'Górne pole pinów rozrzuca kule; po bokach, na połowie wysokości, stoją dwa pomosty z Orange Boxami. Kto nie trafi na pomost — spada do dolnego banku. Środek pilnuje złoty slot pod młynem.',
+    bullets: [
+      '<b>7 counterów + gold:</b> Green 14 na środku, Blue 7, Orange 7 (na pomostach), Red 4.',
+      '<b>Dreny:</b> dwie 2-jednostkowe szczeliny między Blue i Green — jedyne miejsce, gdzie kula przepada.',
+      '<b>Pomosty</b> (y≈10) zbierają szeroko lecące kule i same są przeszkodą dla środka.',
+      '<b>Rytm:</b> dużo trafień, ale słabych; Red/Orange tylko przy szerokim odchyleniu.',
+      '<b>Ryzyko:</b> najbardziej „incrementalne” z całej czwórki — przewidywalne, mniej emocji na pojedynczej kuli.'
+    ],
+    draw: drawA
+  },
+  {
+    id: 'B', title: 'B — Rozdzielacz', tag: 'dwa symetryczne leje',
+    pitch: 'Daszek na szczycie rozcina strumień na lewą i prawą połówkę. Każda połowa ma własny bank od ściany do środka, a między nimi biegnie pionowa przegroda, pod którą czeka złoty slot.',
+    bullets: [
+      '<b>8 counterów + gold:</b> każda połowa to Red 4 → Orange 5 → Blue 3,6 → Green 5,5.',
+      '<b>Dreny:</b> pojedyncze 1-jednostkowe szczeliny Red/Orange — wąskie, więc rzadkie.',
+      '<b>Centralna przegroda</b> (y 8–22) sprawia, że kula raz wybrana strona zostaje tam do końca.',
+      '<b>Złoty slot</b> na środku, pod przegrodą, osłonięty pinem — trafienie tylko „po krawędzi”.',
+      '<b>Ryzyko:</b> pięknie symetryczne i czytelne, ale to wciąż jeden rząd counterów na dole — najbliżej Base Board.'
+    ],
+    draw: drawB
+  },
+  {
+    id: 'C', title: 'C — Giełda', tag: '9 wąskich korytarzy · świece',
+    pitch: 'Plansza rozcięta na dziewięć pionowych korytarzy, każdy kończy się własnym counterem. Wygląda jak wykres świecowy. Korytarze zamykają losowanie coraz wcześniej — im wyżej sięgają przegrody, tym bardziej wynik zależy od tego, gdzie kula weszła.',
+    bullets: [
+      '<b>7 counterów + 2 gold:</b> Green 4,4 w środku, Blue 4,4, Red 4,4, Orange 4,4 — symetrycznie.',
+      '<b>Dreny:</b> dwa szerokie (3) przy skrajnych korytarzach + dwa 1,4-wąskie gold sloty tuż przy ścianie.',
+      '<b>Gold na skraju</b> = nagroda za maksymalny Spawn Range; przy bazowym (1) jest fizycznie nieosiągalny.',
+      '<b>Spawn Range staje się głównym upgradem planszy</b> — decyduje, do których korytarzy w ogóle docierasz.',
+      '<b>Ryzyko:</b> najwyższa wariancja i najbardziej „stockowa” tożsamość; korytarze mogą się znudzić, jeśli przegrody sięgną zbyt wysoko.'
+    ],
+    draw: drawC
+  },
+  {
+    id: 'D', title: 'D — Wir', tag: 'misa + młyny + spirala 3D',
+    pitch: 'Kule wpadają do misy z koncentrycznych łuków pinów i staczają się po niej do środka. Po lewej spirala wyprowadza kule z płaszczyzny w głąb (oś X) i wraca nimi do gry — jedyny wariant, który naprawdę używa trzeciego wymiaru.',
+    bullets: [
+      '<b>7 counterów + gold:</b> Gold 2 w samym dnie misy, Green 7 po bokach, Blue 6, Orange 4.',
+      '<b>Dreny:</b> skrajne 2-jednostkowe kieszenie po bokach misy.',
+      '<b>Młyny:</b> jeden duży w dnie misy, dwa mniejsze wyżej — przerzucają kule między łukami.',
+      '<b>Spirala 3D:</b> kula wyjeżdża w głąb, wraca w innym miejscu — najciekawszy efekt, ale nowe ryzyko fizyki i czytelności.',
+      '<b>Ryzyko:</b> najbardziej „pinballowe” i najtrudniejsze do zbalansowania; przy dwóch planszach na ekranie może być nieczytelne.'
+    ],
+    draw: drawD
+  }
+];
+
+/* ---------- render kart ---------- */
+const grid = document.getElementById('grid');
+for (const v of VARIANTS) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <h3>${v.title}</h3>
+    <p class="tag">${v.tag}</p>
+    <svg viewBox="0 0 ${VW} ${VH}">${frame()}${v.draw()}</svg>
+    <p class="pitch">${v.pitch}</p>
+    <ul>${v.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`;
+  grid.appendChild(card);
+}
+
+/* ---------- panel kompozycji ---------- */
+(function compose() {
+  const svg = document.getElementById('compose');
+  const S = 5.6;                       // px na jednostkę
+  const win = { w: 88.9 * S, h: 50 * S };
+  const ox = 10, oy = 14;
+  const bw = BW * S, bh = BH * S;
+  const gap = 18;
+  const x1 = ox + (win.w - bw * 2 - gap) / 2;
+  const y1 = oy + (win.h - bh) / 2;
+
+  const mini = (x, y, label, accent) => {
+    let s = `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="#070910"
+                    stroke="${accent}" stroke-width="1.4" rx="3"/>`;
+    // bank counterów
+    const bank = [[-20,-16,'#ff564c'],[-16,-9,'#009cfd'],[-7,7,'#50ff00'],
+                  [9,16,'#009cfd'],[16,20,'#ff564c']];
+    for (const [a,b,c] of bank) {
+      s += `<rect x="${n(x + (a+20)*S)}" y="${n(y + (36-4)*S)}" width="${n((b-a)*S)}"
+                    height="${n(4*S)}" fill="${c}66" stroke="${c}" stroke-width=".8"/>`;
+    }
+    // pins
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 11; c++) {
+        const px = x + (3 + c * 3.4) * S, py = y + (6 + r * 2.6) * S;
+        if (px > x + bw - 4) continue;
+        s += `<circle cx="${n(px)}" cy="${n(py)}" r="1.1" fill="#cccccc" opacity=".35"/>`;
+      }
+    }
+    // spawn bar
+    s += `<rect x="${n(x + 18*S)}" y="${n(y + 0.9*S)}" width="${n(4*S)}" height="3"
+                  rx="1.5" fill="rgba(200,215,235,.6)"/>`;
+    s += `<text x="${n(x + bw/2)}" y="${n(y + bh + 16)}" fill="#8fa0b8" font-size="10"
+                  text-anchor="middle">${label}</text>`;
+    return s;
+  };
+
+  const s = `
+    <rect x="${ox}" y="${oy}" width="${n(win.w)}" height="${n(win.h)}"
+          fill="#0d1017" stroke="#2b3444" stroke-width="1.2" rx="4"/>
+    <text x="${ox + 6}" y="${oy + 13}" fill="#55647a" font-size="9">
+      kadr kamery: ortho size 25 · 16:9 · 88,9 × 50 jednostek
+    </text>
+    ${mini(x1, y1, 'Stock Board (nowa)', '#4f8cff')}
+    ${mini(x1 + bw + gap, y1, 'Base Board (dziś)', '#6d7a8c')}`;
+  svg.innerHTML = s;
+
+  const screenPx = Math.round(BW / 88.9 * 1920);
+  const greenPx = Math.round(16 / 88.9 * 1920);
+  document.getElementById('composeNote').innerHTML =
+    `Przy <b>1920×1080</b> jedna plansza ma ~<b>${screenPx}px</b> szerokości — po ~<b>44%</b> ekranu każda. `
+  + `Counter Green (16 jednostek) to ~${greenPx} px, więc czytelność jest lepsza niż się wydaje. `
+  + `Problemem nie jest skala, a UI: obecny układ zakłada, że plansza zajmuje ~45% szerokości, a resztę zasłaniają panele ulepszeń. `
+  + `Dwie plansze w kadrze wymagają przeniesienia UI do dolnego paska albo do zwijanego panelu bocznego.`;
+})();
+</script>
+</body>
+</html>

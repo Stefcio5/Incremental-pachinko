@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Board — v5 (spec)</title>
+<style>
+  :root{--bg:#0b0d11;--card:#0f131a;--bd:#1d2531;--tx:#e6e9ef;--mu:#94a2b6;--sub:#c8d3e1;--board:#070910;--lg:#111620}
+  *{box-sizing:border-box}
+  body{margin:0;padding:26px 30px 44px;background:var(--bg);color:var(--tx);font:14px/1.55 "Segoe UI",system-ui,sans-serif}
+  h1{font-size:21px;margin:0 0 4px;font-weight:600}
+  h2{font-size:15px;margin:26px 0 10px;font-weight:600;color:#cfd8e5}
+  .sub{color:var(--mu);margin:0 0 18px;max-width:900px}
+  .wrap{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:22px;align-items:start}
+  @media(max-width:820px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
+  svg{display:block;width:100%;height:auto}
+  .s{display:flex;gap:10px;margin:0 0 12px}
+  .n{flex:none;width:22px;height:22px;border-radius:50%;background:#a56bff;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .s b{display:block;color:#e6e9ef}
+  .s span{color:var(--mu);font-size:12.5px;display:block}
+  .s code{background:#151b25;padding:0 4px;border-radius:3px;color:#a8c7ff;font-size:11.5px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #1d2531;vertical-align:top}
+  th{color:#8d9bb0;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  td{color:#c3cedd}
+  td.n2{font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+  ul{margin:0;padding-left:18px;color:var(--mu);font-size:12.5px}
+  li{margin:4px 0}
+  li b{color:var(--sub)}
+  .chip{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .ok{color:#8ee08e}
+</style>
+</head>
+<body>
+
+<h1>Stock Board — v5 (spec)</h1>
+<p class="sub">
+  Twoja wieża v4 po decyzjach z sesji: rynny U zamiast helis, 2 zwoje, brak windy, szczeliny w dnie, bramki na rytmie + tulipan,
+  Gold Ball State w slocie i Jackpot Counter na dole. Skala 1:1 — 240 × 420 px = <b>40 × 70 jednostek</b> (1 px = 0,1667 j.).
+</p>
+
+<div class="wrap">
+  <div class="card"><svg id="b" viewBox="-18 -14 276 470"></svg></div>
+  <div>
+    <div class="card">
+      <div class="s"><div class="n">1</div><div><b>Pasek spawnu</b><span>Spawn Range poszerza wlot: 16,7 j. bazowo (baza = 1, rośnie z upgradem). Wsad: <code>y = 70</code>, szerokość ±8,3 j.</span></div></div>
+      <div class="s"><div class="n">2</div><div><b>Pole kołków</b><span>6 rzędów co 2 j., rozstaw 4 j. Ten sam <code>PinGenerator</code> co Base Board — bez nowych narzędzi.</span></div></div>
+      <div class="s"><div class="n">3</div><div><b>Tulipany</b><span>Przy ścianach. Trafienie: bramka po tej stronie otwiera się natychmiast i dostaje +50% czasu.</span></div></div>
+      <div class="s"><div class="n">4</div><div><b>Wejścia Λ + bramki</b><span>Otwór 1,67 j. = 2,1 średnicy kulki. Boczne: rytm 3 s otwarte / 5 s zamknięte. Środkowa: bez bramki, wąska, zawsze otwarta — najrzadsza.</span></div></div>
+      <div class="s"><div class="n">5</div><div><b>Rynny U</b><span>2 zwoje, promień 2,17 j., 10,7 j. spadku = 28 j. drogi. Jeden proceduralny mesh + MeshCollider. Między kolumnami 2 rzędy po 4 kołki — tylko obok rynien, żeby pas nie był pusty; tuż nad torami zostaje czysty spadek.</span></div></div>
+      <div class="s"><div class="n">6</div><div><b>Sloty i młynki</b><span>Sloty tylko przez rynnę: ładuj → pasek, gold → <b>Gold Ball State ×2</b>, klon → duplikat za Stock. Młynki stoją pod każdym slotem i rozrzucają kulę <i>przed</i> torem.</span></div></div>
+      <div class="s"><div class="n">7</div><div><b>Tory z przerwami</b><span>Routing, nie wypłata. W sekcji torów nie ma ani jednego kołka — tylko rampy, przerwy i wiatraczki, więc przeskok zależy od rozpędu, a nie od szczęśliwego odbicia.</span></div></div>
+      <div class="s"><div class="n">8</div><div><b>Gęste kołki</b><span>Ostatni rozrzut przed dnem.</span></div></div>
+      <div class="s"><div class="n">9</div><div><b>Countery + Jackpot</b><span>9 × 3,0 j. + 8 szczelin × 1,5 j. = 70% pokrycia. Gold na środku = Jackpot Counter (burst Points 2).</span></div></div>
+    </div>
+  </div>
+</div>
+
+<h2>Zmiany względem Twojego v4</h2>
+<div class="card">
+  <table>
+    <tr><th>Element</th><th>v4</th><th>v5</th></tr>
+    <tr><td>Spirale</td><td>3 zwoje, nieokreślona fizyka</td><td><b>2 zwoje</b>, rynna U z jednego meshu + MeshCollider</td></tr>
+    <tr><td>Prawa ściana</td><td>winda (strzałka w górę)</td><td class="ok">usunięta — winda nigdy nie despawnuje kuli, więc zamraża Stock</td></tr>
+    <tr><td>Bramki</td><td>tulipan</td><td>rytm 3 s / 5 s jako baza + tulipan jako natychmiastowe otwarcie i +50%</td></tr>
+    <tr><td>Środek</td><td>nieokreślony</td><td>bez bramki, wąski, zawsze otwarty — najrzadsza ścieżka</td></tr>
+    <tr><td>Młynki</td><td>2 + 2 w środku torów, przed testem prędkości</td><td>3 pod slotami — wszystko <b>nad</b> testem prędkości, żeby przeskok zależał od rozpędu, nie od fazy łopatki</td></tr>
+    <tr><td>Pas między rynnami</td><td>4 kołki tylko w środkowych szczelinach</td><td>2 rzędy × 4 kołki obok rynien; <b>nad torami czysto</b>, żeby nie zaburzać wejścia w rampy</td></tr>
+    <tr><td>Kołki w sekcji torów</td><td>siatka 56–188 na y 236–248, w korytarzu z przerwami</td><td class="ok">usunięte — w torach tylko rampy, przerwy i młynki</td></tr>
+    <tr><td>Slot „złota”</td><td>zmiana stanu kulki</td><td><b>Gold Ball State</b> ×2 do końca spadania — nie zmienia Ball Tieru, nie łamie ADR-0024</td></tr>
+    <tr><td>Dolny złoty</td><td>złoty slot w rzędzie</td><td><b>Jackpot Counter</b> — wąski, wypłaca burst Points 2</td></tr>
+    <tr><td>Dno</td><td>9 × 3,5 j. = 95% pokrycia</td><td>9 × 3,0 j. + 8 szczelin 1,5 j. = <b>70%</b></td></tr>
+    <tr><td>Wysokość</td><td>70 j. — nie mieściła się w kadrze</td><td>bez zmian: <b>kamera przewijana</b> (scroll / drag), Base Board na osobnym piętrze</td></tr>
+  </table>
+</div>
+
+<h2>Liczby do balansu (nie do architektury)</h2>
+<div class="card">
+  <ul>
+    <li><b>Active Ball Limit</b> — glossariusz mówi 5, kod startuje z 1 (<code>MaxBallAmount.asset</code> = 1, <code>StartingLevel</code> = 1). Do ustalenia; wieża ma 2× dłuższy przelot, więc wartość bazowa dla tej planszy musi być osobna.</li>
+    <li><b>Cykl bramki</b> 3 s / 5 s — punkt startowy, nie prawo.</li>
+    <li><b>Gold Ball State</b> ×2 — mnożnik wartości kulki do końca spadania.</li>
+    <li><b>Jackpot Counter</b> — mnożnik względem Red Boxa (np. ×50 do ×500).</li>
+    <li><b>Przerwa w torze</b> 1,5–2,5 średnicy kulki — zależy od tarcia i clampów prędkości.</li>
+  </ul>
+</div>
+
+<script>
+const col={g:'#50d800',b:'#009cfd',o:'#ffa125',r:'#ff564c',y:'#ffc800',p:'#a56bff',c:'#3cd6e6'};
+const R=(x,y,w,h,c,o=.35,rx=2,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${c}" fill-opacity="${o}" stroke="${c}" stroke-width="1" ${e}/>`;
+const W=(a,b,c,d,t=2.4,e='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#7d8797" stroke-width="${t}" stroke-linecap="round" ${e}/>`;
+const Pg=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.7" fill="#ccd5e2" opacity=".85"/>`;
+const T=(x,y,t,c,s=6.5)=>`<text x="${x}" y="${y}" fill="${c||'#94a2b6'}" font-size="${s}" text-anchor="middle">${t}</text>`;
+function G(y0,y1,dy,x0,x1,dx){let s='',i=0;for(let y=y0;y<=y1+.01;y+=dy,i++)for(let x=x0+(i%2?dx/2:0);x<=x1+.01;x+=dx)s+=Pg(x,y);return s}
+const mill=(x,y,r)=>R(x-r,y-r,r*2,r*2,col.o,.12,r)
+  +W(x-r,y,x+r,y,1.4)+W(x,y-r,x,y+r,1.4);
+
+// rynna U: dwie krawędzie + ślad kulki
+function gutter(cx,y0,y1,turns=2){
+  const mk=(off,w,op,dash)=>{
+    let d='';
+    for(let i=0;i<=90;i++){
+      const t=i/90,a=t*Math.PI*2*turns;
+      d+=`${i?'L':'M'}${(cx+13*Math.sin(a)+off).toFixed(1)} ${(y0+t*(y1-y0)).toFixed(1)} `;
+    }
+    return `<path d="${d}" fill="none" stroke="${col.p}" stroke-width="${w}" opacity="${op}"
+             stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="2 2"':''}/>`;
+  };
+  return mk(-2.4,1.5,.75)+mk(2.4,1.5,.75)+mk(0,1,.28,true);
+}
+function tulip(x){
+  return R(x-12,88,24,14,col.c,.16,3)
+    +W(x-12,84,x-4,94,1.6)+W(x+12,84,x+4,94,1.6)
+    +T(x,80,'tulipan',col.c,6);
+}
+function entry(cx,gated){
+  let s=W(cx-22,129,cx-5,123,2.6)+W(cx+22,129,cx+5,123,2.6);
+  s+=R(cx-5,120.5,10,3.5,col.y,.30,1);
+  s+=`<path d="M${cx-4} 110 L${cx} 117 L${cx+4} 110Z" fill="#7d8797"/>`;
+  if(gated){
+    s+=W(cx-5,123,cx+5,123,2.2,`style="stroke:${col.c}"`);
+    s+=`<path d="M${cx+14} 116 a5 5 0 1 1 -2 -6" fill="none" stroke="${col.c}" stroke-width="1" opacity=".7"/>`;
+  }
+  return s;
+}
+
+let s='';
+s+=`<rect x="0" y="0" width="240" height="420" rx="6" class="board" fill="#070910" stroke="#242c38"/>`;
+
+// 1 spawn bar
+s+=R(70,6,100,5,'#9db4d0',.6,2.5);
+// 2 pole kołków
+s+=G(22,58,12,16,224,24);
+// 3 tulipany
+s+=tulip(34)+tulip(206);
+// ścieżki tulipan → bramka
+s+=`<path d="M34 102 C34 114 44 114 50 121" fill="none" stroke="${col.c}" stroke-dasharray="3 2" stroke-width="1"/>`;
+s+=`<path d="M206 102 C206 114 196 114 190 121" fill="none" stroke="${col.c}" stroke-dasharray="3 2" stroke-width="1"/>`;
+// 4 pole środkowe
+s+=G(86,98,12,76,164,24);
+// 5 wejścia + bramki
+s+=entry(50,true)+entry(120,false)+entry(190,true);
+// 6 rynny
+s+=gutter(50,132,186)+gutter(120,132,186)+gutter(190,132,186);
+// pas między rynnami: 2 rzędy po 4 kołki — tylko obok rynien, nie przy torach
+for(let r=0;r<2;r++){
+  const y=148+r*20, off=r%2===0?5:-5;
+  for(const cx of [14,85,155,226]) s+=Pg(cx+off,y);
+}
+// 7 sloty
+const sl=(x,c,t)=>R(x-17,192,34,12,c,.45)+T(x,200.4,t,'#fff',6);
+s+=sl(50,col.o,'ładuj')+sl(120,col.y,'gold ×2')+sl(190,col.b,'klon ×N');
+// 8 tory — młynki POD slotami, nad testem prędkości
+s+=mill(50,214,8)+mill(120,214,8)+mill(190,214,8);
+s+=W(36,224,64,233,2.4)+W(76,236.5,100,244,2.4)+W(204,224,176,233,2.4)+W(164,236.5,140,244,2.4);
+s+=`<path d="M114 224 L120 234 L126 224Z" fill="${col.p}" fill-opacity=".5" stroke="${col.p}"/>`;
+s+=W(8,268,60,276.7,2.4,'stroke-dasharray="5 3"')+W(74,279,140,290,2.4,'stroke-dasharray="5 3"')
+  +W(232,268,180,276.7,2.4,'stroke-dasharray="5 3"')+W(166,279,100,290,2.4,'stroke-dasharray="5 3"');
+s+=`<line x1="70" y1="238" x2="70" y2="272" stroke="${col.r}" stroke-dasharray="2 2" stroke-width="1"/>`;
+s+=`<line x1="170" y1="238" x2="170" y2="272" stroke="${col.r}" stroke-dasharray="2 2" stroke-width="1"/>`;
+s+=T(70,236,'przerwa',col.r,5.5)+T(170,236,'przerwa',col.r,5.5);
+s+=T(92,232,'dochodowy',col.g,5.5)+T(148,232,'dochodowy',col.g,5.5);
+// 9 gęste kołki
+s+=G(306,362,12,16,208,24);
+// 10 countery: 9 × 18 px + 8 × 9 px szczelin
+const seg=['r','o','b','g','y','g','b','o','r'],N=9,GAP=9,MARGIN=3;
+const CW=(240-2*MARGIN-(N-1)*GAP)/N;
+seg.forEach((c,i)=>{
+  const x=MARGIN+i*(CW+GAP);
+  s+=R(x,388,CW,14,col[c],.45,1.5);
+});
+// dren pod szczelinami
+for(let i=0;i<N-1;i++){
+  const x=MARGIN+(i+1)*CW+i*GAP;
+  s+=`<path d="M${x+GAP/2-2.2} 404 l2.2 5 l2.2 -5z" fill="${col.r}" opacity=".55"/>`;
+}
+s+=`<rect x="0" y="406" width="240" height="14" fill="url(#hatch)" opacity=".5"/>`;
+s+=T(120,417,'ground',col.r,6);
+
+// wall left/right
+s+=W(1,6,1,406,2)+W(239,6,239,406,2);
+
+// defs
+const defs=`<defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+  <rect width="6" height="6" fill="rgba(255,86,76,.08)"/>
+  <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,86,76,.5)" stroke-width="1.4"/>
+</pattern></defs>`;
+
+const badges=[[1,9],[2,40],[3,95],[4,127],[5,164],[6,198],[7,255],[8,334],[9,395]];
+for(const [bn,by] of badges){
+  s+=`<circle cx="-9" cy="${by}" r="5.5" fill="#a56bff"/>`
+   + `<text x="-9" y="${by+2.2}" font-size="6.5" fill="#fff" text-anchor="middle">${bn}</text>`;
+}
+document.getElementById('b').innerHTML=defs+s;
+</script>
+</body>
+</html>

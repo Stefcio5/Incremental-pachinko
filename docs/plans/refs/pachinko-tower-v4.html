@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pachinko Tower v4 — dach nad spiralą i przerwy w torach</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--bd:#d9dfe9;--tx:#1b2330;--mu:#5b6b82;--sub:#3a4659;--board:#e9edf5;--peg:#6f7c91;--wall:#7f8a9d;--lg:#eef1f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d11;--card:#0f131a;--bd:#1d2531;--tx:#e6e9ef;--mu:#94a2b6;--sub:#c8d3e1;--board:#070910;--peg:#ccd5e2;--wall:#7d8797;--lg:#111620}}
+:root[data-theme="dark"]{--bg:#0b0d11;--card:#0f131a;--bd:#1d2531;--tx:#e6e9ef;--mu:#94a2b6;--sub:#c8d3e1;--board:#070910;--peg:#ccd5e2;--wall:#7d8797;--lg:#111620}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;padding:26px 24px 40px;background:var(--bg);color:var(--tx);font:14px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
+h1{font-size:21px;margin:0 0 4px;font-weight:600}h2{font-size:15px;margin:22px 0 10px;font-weight:600}
+.sub{color:var(--mu);margin:0 0 18px;max-width:880px}a{color:#4f8cff}
+.wrap{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:22px;align-items:start}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
+svg{display:block;width:100%;height:auto}
+.s{display:flex;gap:10px;margin:0 0 11px}
+.n{flex:none;width:22px;height:22px;border-radius:50%;background:#a56bff;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.s b{display:block}.s span{color:var(--mu);font-size:12.5px}
+.rec{display:inline-block;font-size:11px;padding:0 7px;border-radius:9px;background:#ffc80033;color:var(--sub);margin-left:6px;font-weight:400}
+ul{margin:0;padding-left:18px;color:var(--mu);font-size:12.5px}li{margin:3px 0}li b{color:var(--sub)}
+.board{fill:var(--board)}.peg{fill:var(--peg)}.wall{stroke:var(--wall);stroke-linecap:round;fill:none}.lbl{fill:var(--mu);font-size:7.5px;text-anchor:middle}
+</style>
+</head>
+<body>
+<h1>Pachinko Tower v4</h1>
+<p class="sub">Zmiany względem v3: wejścia do spiral to teraz otwór na szczycie „dachu” (kształt Λ), który odpycha kulki na boki zamiast je zbierać. Tory mają przerwy: szybka kulka przeskakuje na tor dochodowy, wolna wpada w dziurę i trafia na gorszy. Poprzednie wersje: <a href="https://claude.ai/artifact/Q51U9JWgrgdBvQGX1GEuLB">v1</a>, <a href="https://claude.ai/artifact/AwkcGU4dH7JmLEunUZ9D2W">v2</a>, <a href="https://claude.ai/artifact/E5yxQgSZECayAXXi6gCif9">v3</a>.</p>
+<div class="wrap">
+<div class="card"><svg id="b" viewBox="0 0 240 420"></svg></div>
+<div>
+<div class="card">
+<div class="s"><div class="n">1</div><div><b>Pole kołków</b><span>Rozrzut startowy, Spawn Range wybiera stronę.</span></div></div>
+<div class="s"><div class="n">2</div><div><b>Tulipany + bramki</b><span>Kulka w otwarty tulipan otwiera bramkę wejścia do spirali po tej samej stronie na kilka sekund (czas jako ulepszenie).</span></div></div>
+<div class="s"><div class="n">3</div><div><b>Wejścia do spiral (dach Λ)</b><span>Otwór ma 2-3 średnice kulki i leży na szczycie dachu, którego skosy opadają na boki. Kulka trafia w niego tylko, jeśli spadnie dokładnie z góry. Kołek-osłona nad nim odbija większość kulek. Wejście jest podświetlone. Spirale prowadzą w głąb (oś X) i wracają do slotów.</span></div></div>
+<div class="s"><div class="n">4</div><div><b>Sloty pośrednie</b><span>Lewy: ładowarka. Środkowy: zmiana stanu kulki (np. złota). Prawy: klon / mnożnik. Kulka leci dalej do torów.</span></div></div>
+<div class="s"><div class="n">5</div><div><b>Tory z przerwami</b><span>Krótkie tory z kołkami i wiatraczkami, dwa poziomy na różnych głębokościach. W każdym torze jest przerwa: szybka kulka ją przeskakuje i jedzie dalej na tor dochodowy, wolna wpada i trafia na słabszą trasę.</span></div></div>
+<div class="s"><div class="n">6</div><div><b>Gęste kołki + liczniki</b><span>Ostatni rozrzut, złoty slot w środku, dreny po bokach.</span></div></div>
+</div>
+<h2>Przerwy w torach: moja opinia</h2>
+<div class="card"><ul>
+<li><b>Dobry pomysł.</b> Prędkość wynika z fizyki (długość i nachylenie rampy, wiatraczki, odbicia), więc nie trzeba liczyć jej osobno, a gracz widzi powód, dla którego kulka wpadła albo przeleciała.</li>
+<li><b>Nierygorystycznie to wystarczy.</b> Przerwa o szerokości ok. 1,5-2,5 średnicy kulki da naturalny rozrzut: część kulek przeskoczy, część wpadnie, część zahaczy o krawędź.</li>
+<li><b>Dziura nie kończy kulki.</b> Spada na słabszy tor (mniejsze mnożniki, mniej kołków bonusowych) i dalej trafia do liczników.</li>
+<li><b>Czytelność:</b> warto dać ślad lub poświatę przy szybkich kulkach, a krawędź przerwy lekko podświetlić.</li>
+<li><b>Ulepszenia:</b> „rozbieg” (dłuższy lub bardziej stromy początek toru), szerokość lądowiska, „guma” na krawędzi, która pomaga kulkom o średniej prędkości.</li>
+<li><b>Uwaga:</b> przy dużej liczbie kulek strojenie fizyki (tarcie, odbicie) będzie wymagało testów, ale nie psuje to samego pomysłu.</li>
+</ul></div>
+<h2>Pomysły na sloty pośrednie</h2>
+<div class="card"><ul>
+<li><b>Mnożnik kulki</b> (wartość slotu × wartość kulki, kulka leci dalej)<span class="rec">Twój pomysł</span></li>
+<li><b>Zmiana stanu kulki:</b> złota (×2 do końca spadku) albo ognista, zapalająca kołki i dająca im bonus.<span class="rec">polecam</span></li>
+<li><b>Klonowanie:</b> szansa na dodatkową kulkę, ulepszenia zwiększają szansę lub liczbę klonów.</li>
+<li><b>Ładowarka:</b> trafienia ładują slot, po napełnieniu duża wypłata albo dłuższe otwarcie bramek spiral.<span class="rec">polecam</span></li>
+<li><b>Combo:</b> kolejne kulki w ten sam slot podbijają mnożnik, wygasa po kilku sekundach.</li>
+<li><b>Wybór toru:</b> ulepszenie pozwala wybrać wyjście (lewo, środek, prawo) lub sterować rozdzielaczem.</li>
+<li><b>Pula jackpotu:</b> część wypłat ze slotów zbiera się w puli, którą zgarnia kulka trafiająca w złoty slot na dole.</li>
+<li><b>Ryzyko:</b> ×5, ale z szansą, że kulka wraca na górę zamiast spadać dalej.</li>
+</ul></div>
+<h2>Ulepszenia do kupienia</h2>
+<div class="card"><ul>
+<li>wartość i mnożnik slotu (osobno dla każdego typu)</li>
+<li>szerokość wejścia do spirali</li>
+<li>czas otwarcia bramki po trafieniu w tulipan</li>
+<li>szansa i liczba klonów, pojemność ładowarki</li>
+<li>szybkość otwierania tulipanów</li>
+</ul></div>
+</div>
+</div>
+<script>
+const col={g:'#50d800',b:'#009cfd',o:'#ffa125',r:'#ff564c',y:'#ffc800',p:'#a56bff',c:'#3cd6e6'};
+const R=(x,y,w,h,c,o=.35,rx=2,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${c}" fill-opacity="${o}" stroke="${c}" ${e}/>`;
+const W=(a,b,c,d,t=3,e='')=>`<line class="wall" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${t}" ${e}/>`;
+const O=(x,y,r,c,o=.2,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="${o}" stroke="${c}" stroke-width="1.4" ${e}/>`;
+const T=(x,y,t,c,s=7.5)=>`<text x="${x}" y="${y}" ${c?`fill="${c}"`:'class="lbl"'} font-size="${s}" text-anchor="middle">${t}</text>`;
+const Pg=(x,y)=>`<circle class="peg" cx="${x}" cy="${y}" r="1.8"/>`;
+function G(y0,y1,dy,x0,x1,dx){let s='',i=0;for(let y=y0;y<=y1;y+=dy,i++)for(let x=x0+(i%2?dx/2:0);x<=x1;x+=dx)s+=Pg(x,y);return s}
+const mill=(x,y,r,c)=>O(x,y,r,c,.12)+W(x-r,y,x+r,y,2)+W(x,y-r,x,y+r,2)+O(x,y,2,c,.9);
+const tulip=x=>R(x-12,88,24,14,col.c,.2,3)+W(x-12,84,x-4,94,1.8)+W(x+12,84,x+4,94,1.8)+T(x,80,'tulipan',col.c,7);
+function spiral(cx,y0,y1){let d='';for(let i=0;i<=40;i++){const t=i/40,a=t*Math.PI*6;d+=`${i?'L':'M'}${(cx+13*Math.sin(a)).toFixed(1)} ${(y0+t*(y1-y0)).toFixed(1)} `}
+ return `<path d="${d}" fill="none" stroke="${col.p}" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>`}
+const entry=(cx,gate)=>W(cx-22,129,cx-5,123,2.4)+W(cx+22,129,cx+5,123,2.4)+O(cx,123,5,col.y,.25,'stroke-dasharray="2 2"')
+ +`<path d="M${cx-4} 110 L${cx} 117 L${cx+4} 110Z" fill="var(--wall)"/>`+(gate?W(cx-5,123,cx+5,123,2.6,`style="stroke:${col.c}"`):'');
+let s=`<rect class="board" width="240" height="420" rx="6"/>`+R(70,6,100,5,'#9db4d0',.6,2.5);
+s+=G(22,58,12,16,224,24)+T(120,70,'1 · pole kołków',null);
+s+=tulip(34)+tulip(206)+G(86,98,12,76,164,24);
+// linie tulipan -> bramka
+s+=`<path d="M34 102 C34 115 50 112 50 126" fill="none" stroke="${col.c}" stroke-dasharray="3 2"/><path d="M206 102 C206 115 190 112 190 126" fill="none" stroke="${col.c}" stroke-dasharray="3 2"/>`;
+s+=entry(50,1)+entry(120,0)+entry(190,1)+T(120,106,'3 · wąskie wejścia',null)
+ +spiral(50,132,196)+spiral(120,132,196)+spiral(190,132,196)
+ +Pg(85,148)+Pg(85,170)+Pg(155,148)+Pg(155,170)+W(70,108,84,116,2)+W(170,108,156,116,2);
+// sloty
+const sl=(x,c,t)=>R(x-17,200,34,12,c,.45)+T(x,209,t,null,6.5);
+s+=sl(50,col.o,'ładuj')+sl(120,col.y,'złota')+sl(190,col.b,'klon ×N');
+// tory
+s+=W(36,224,64,233,2.6)+W(76,236.5,100,244,2.6)+W(204,224,176,233,2.6)+W(164,236.5,140,244,2.6)+`<path d="M114 224 L120 234 L126 224Z" fill="${col.p}" fill-opacity=".5" stroke="${col.p}"/>`
+ +mill(112,252,8,col.o)+mill(128,252,8,col.o)+G(236,248,12,56,188,32)
+ +W(8,268,60,276.7,2.6,'stroke-dasharray="5 3"')+W(74,279,140,290,2.6,'stroke-dasharray="5 3"')+W(232,268,180,276.7,2.6,'stroke-dasharray="5 3"')+W(166,279,100,290,2.6,'stroke-dasharray="5 3"')+`<path d="M70 238 L70 272" stroke="${col.r}" stroke-dasharray="2 2" fill="none"/><path d="M170 238 L170 272" stroke="${col.r}" stroke-dasharray="2 2" fill="none"/>`+T(70,236,'dziura',col.r,6)+T(170,236,'dziura',col.r,6)+T(92,232,'dochodowy',col.g,6)+T(148,232,'dochodowy',col.g,6)
+ +mill(150,288,8,col.o)+mill(90,288,8,col.o)+T(120,262,'5 · tory',null);
+s+=G(306,362,12,16,208,24)+T(120,376,'6 · gęste kołki',null);
+const seg=['r','o','b','g','y','g','b','o','r'],w=200/seg.length;
+s+=seg.map((c,i)=>R(12+i*w+.5,388,w-1,14,col[c],.4,2)).join('')+T(112,414,'liczniki + gold',null);
+s+=W(228,380,228,24,2.4)+`<path d="M228 24 l-4 8 h8z" fill="var(--wall)"/>`;
+document.getElementById('b').innerHTML=s;
+</script>
+</body>
+</html>

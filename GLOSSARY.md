@@ -106,7 +106,7 @@ Liczba kul aktualnie obecnych na planszy, pokazywana jako `Balls: aktualna / mak
 _Avoid_: Ball Holder, Ball Holder Capacity, zużywalny ekwipunek kul
 
 **Active Ball Limit**:
-Twardy limit wszystkich aktywnych kul na planszy, niezależny od ich źródła; bazowo wynosi 5, a lokalny Basic upgrade dodaje +1 za poziom, maksymalnie do technicznego limitu 1000. Poziomy podlegają **Layer Reset** właściciela planszy z możliwością zachowania przez **Rebuild Retention**.
+Twardy limit wszystkich aktywnych kul na planszy, niezależny od ich źródła; bazowo wynosi 2 na **Base Board**, a każda **Prestige Board** ma własną wartość bazową; lokalny Basic upgrade dodaje +1 za poziom, maksymalnie do technicznego limitu 1000. Poziomy podlegają **Layer Reset** właściciela planszy z możliwością zachowania przez **Rebuild Retention**.
 _Avoid_: Ball limit, maxPoolSize
 
 **Layer Spawn Cooldown**:
@@ -160,6 +160,32 @@ _Avoid_: Increased colorful ball spawn range
 
 **Colorful Edge Bias Strength**:
 Parametr `p ∈ [0,1]` rozwijanego Basic upgradu, wyznaczający wewnętrzny próg `p × Current Spawn Range`; p=0 daje pełny zakres, a p=1 skraj planszy.
+
+### Stock Board: wieża i sloty
+
+**Tulip**:
+Element fizyczny **Stock Board** przy bocznej ścianie; trafienie nim otwiera **Gate** po swojej stronie natychmiast i wydłuża jej okno otwarcia. Nie punktuje i nie kończy kulki.
+
+**Gate**:
+Wejście do **Spiral Gutter** otwierane cyklicznym rytmem oraz natychmiast przez **Tulip**; zamknięta zawraca kulę na skos dachu, więc wejście w spiralę jest rzadkie i zależne od timingu.
+
+**Spiral Gutter**:
+Rynna o przekroju U prowadząca kulę spiralnie do **Pass-Through Slot**; jedyna droga do slotów. Kula nie wypada z rynny w normalnym locie, a przejazd trwa kilka sekund.
+
+**Pass-Through Slot**:
+Element **Stock Board**, w którym kula otrzymuje efekt i leci dalej; nie jest **Counterem**, nie kończy kulki i sam nie wypłaca Points.
+
+**Gold Ball State**:
+Tymczasowy stan kulki nadany przez slot złoty, mnożący jej wartość do końca spadania; nie zmienia **Ball Tier** i nigdy nie tworzy **Lucky Ball**.
+
+**Jackpot Counter**:
+**Counter** na **Stock Board** wypłacający jednorazowy duży burst Points 2; nie ma własnego **Counter Skill Tree**.
+
+**Track Gap**:
+Przerwa w torze **Stock Board**, którą szybka kula przeskakuje, a wolna wpada; nie kończy kulki, tylko kieruje ją na słabszą trasę.
+
+**Mill**:
+Wirująca przeszkoda kinematyczna **Stock Board**, nadająca kulce prędkość poziomą; nie punktuje, nie kończy kulki i stoi zawsze nad **Track Gap**, nigdy na podejściu do niej.
 
 ### Piny, combo i efekty kolizji
 
