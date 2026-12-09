@@ -260,3 +260,28 @@ Jedno niezależne losowanie karty powiązanej z **Ball Tier** przy trafieniu tej
 
 **Card Level**:
 Nieograniczony górnie poziom **Collectible Card** podnoszony ręcznie przez zużycie `3^N` dodatkowych kopii dla poziomu docelowego N; pierwsza kopia odkrywa kartę na poziomie 0 z bazowym efektem.
+
+### Power-Upy
+
+**Power-Up**:
+Efekt czasowy nakładany na statystykę przez **Temporary Modifier** i wygasający po upływie **Power-Up Duration**; system odblokowywany w środku progresji, niezależny od **Basic Upgrades**, **Spawner Upgrades**, **PP Multiplier** i **Base Protocol**.
+_Avoid_: Buff, bonus czasowy, skill tree upgrade
+
+**Power-Up Pickup**:
+Obiekt na planszy zbierany przez kulkę, który aktywuje **Power-Up**; znika po zebraniu albo po upływie czasu życia, a liczba jednocześnie istniejących obiektów jest ograniczona przez **Power-Up Pickup Limit**.
+
+**Power-Up Drop**:
+Jedno losowanie przy **Ball Despawn**, rozstrzygające czy na planszy pojawi się **Power-Up Pickup**; szansa jest osobną statystyką i nie zależy od **Spawn Interval**.
+_Avoid_: Power-up spawn rate, spawn chance (sugerują tempo w czasie)
+
+**Power-Up Pickup Limit**:
+Maksymalna liczba jednocześnie istniejących **Power-Up Pickup** na planszy; bezpiecznik tempa, niezależny od **Power-Up Drop**.
+
+**Power-Up Duration**:
+Czas aktywności **Power-Up**; ponowne zebranie aktywnego power-upu domyślnie odświeża go do pełnej wartości, a wydłużanie kolejnymi zebraniami jest osobnym odblokowaniem z własnym limitem.
+
+**Power-Up Strength**:
+Wartość efektu **Power-Up** wynikająca z konfiguracji i **Permanent Modifiers**; zwiększanie siły przy ponownym zebraniu jest osobnym odblokowaniem (**Power-Up Stacking**) z własnym limitem.
+
+**Power-Up Stacking**:
+Reguła, w której ponowne zebranie aktywnego **Power-Up** zwiększa jego **Power-Up Strength** do limitu zamiast tylko odświeżać **Power-Up Duration**; bez odblokowania obowiązuje wyłącznie odświeżanie.
