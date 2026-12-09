@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
-using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class PowerUpController : PersistentSingleton<PowerUpController>
@@ -16,13 +14,23 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
     [Tooltip("Absolute chance (0-1) that a Ball Despawn rolls a pickup.")]
     [SerializeField] private BigDoubleSO _dropChanceStat;
 
+    [Tooltip("Multiplier applied to PowerUpConfig.Duration at activation.")]
+    [SerializeField] private BigDoubleSO _durationMultiplierStat;
+
     [Header("Limits")]
     [Tooltip("Safety cap on simultaneously existing pickups.")]
     [SerializeField, Min(0)] private int _maxActivePickups = 3;
 
-    /// <summary>Active powerup modifiers keyed by config. Each config can have multiple effects.</summary>
-    private readonly Dictionary<PowerUpConfig, List<(BigDoubleSO target, StatModifier modifier)>> _activePowerUps = new();
-    private readonly Dictionary<PowerUpConfig, CancellationTokenSource> _durationTokens = new();
+    /// <summary>Active powerup state keyed by config. Each config can have multiple effects.</summary>
+    private sealed class ActivePowerUp
+    {
+        public int Stacks = 1;
+        public float EndTime;
+        public readonly List<(BigDoubleSO target, StatModifier modifier)> Modifiers = new();
+    }
+
+    private readonly Dictionary<PowerUpConfig, ActivePowerUp> _activePowerUps = new();
+    private readonly List<PowerUpConfig> _expiredPowerUps = new();
     private readonly HashSet<PowerUpPickup> _activePickups = new();
 
     private bool _warnedMissingDropChance;
@@ -48,6 +56,27 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
         if (dataController != null)
         {
             dataController.OnGameReset -= HandleGameReset;
+        }
+    }
+
+    private void Update()
+    {
+        if (_activePowerUps.Count == 0) return;
+
+        float now = Time.time;
+        _expiredPowerUps.Clear();
+
+        foreach (var pair in _activePowerUps)
+        {
+            if (now >= pair.Value.EndTime)
+            {
+                _expiredPowerUps.Add(pair.Key);
+            }
+        }
+
+        for (int i = 0; i < _expiredPowerUps.Count; i++)
+        {
+            RemovePowerUp(_expiredPowerUps[i]);
         }
     }
 
@@ -87,6 +116,34 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
         return Mathf.Clamp01((float)_dropChanceStat.FinalValue.ToDouble());
     }
 
+    private static float GetMultiplier(BigDoubleSO stat)
+    {
+        if (stat is null) return 1f;
+
+        double value = stat.FinalValue.ToDouble();
+        return value > 0d ? (float)value : 0f;
+    }
+
+    /// <summary>Duration of one activation, after the Power-Up Duration multiplier.</summary>
+    public float GetEffectiveDuration(PowerUpConfig config)
+    {
+        if (config is null) return 0f;
+        return Mathf.Max(0f, config.Duration * GetMultiplier(_durationMultiplierStat));
+    }
+
+    /// <summary>Controller-owned remaining time, so the UI never runs a second clock.</summary>
+    public bool TryGetRemainingDuration(PowerUpConfig config, out float remaining)
+    {
+        if (config is not null && _activePowerUps.TryGetValue(config, out var active))
+        {
+            remaining = Mathf.Max(0f, active.EndTime - Time.time);
+            return true;
+        }
+
+        remaining = 0f;
+        return false;
+    }
+
     private void RegisterPickup(PowerUpPickup pickup)
     {
         if (pickup is null) return;
@@ -111,14 +168,21 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
     {
         if (config is null) return;
 
-        if (_activePowerUps.ContainsKey(config))
+        if (!_activePowerUps.TryGetValue(config, out var active))
         {
-            RefreshDuration(config);
-            OnPowerUpActivated?.Invoke(config);
-            return;
+            active = new ActivePowerUp();
+            _activePowerUps[config] = active;
+            RegisterModifiers(config, active);
+            Debug.Log($"[PowerUpController] Activated: {config.Name}");
         }
 
-        var registered = new List<(BigDoubleSO target, StatModifier modifier)>();
+        active.EndTime = Time.time + GetEffectiveDuration(config);
+        OnPowerUpActivated?.Invoke(config);
+    }
+
+    private void RegisterModifiers(PowerUpConfig config, ActivePowerUp active)
+    {
+        ClearModifiers(active);
 
         foreach (var effect in config.Effects)
         {
@@ -126,61 +190,29 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
 
             var modifier = new StatModifier(effect.ModifierType, ModifierSource.PowerUp, config.Name, effect.Value);
             effect.Target.AddModifier(modifier);
-            registered.Add((effect.Target, modifier));
+            active.Modifiers.Add((effect.Target, modifier));
         }
-
-        _activePowerUps[config] = registered;
-        Debug.Log($"[PowerUpController] Activated: {config.Name}");
-        OnPowerUpActivated?.Invoke(config);
-        StartDurationTask(config);
     }
 
-    private async UniTask PowerUpDurationTask(PowerUpConfig config, CancellationToken cancellationToken)
+    private static void ClearModifiers(ActivePowerUp active)
     {
-        await UniTask.WaitForSeconds(config.Duration, cancellationToken: cancellationToken);
-        RemovePowerUp(config);
+        foreach (var (target, modifier) in active.Modifiers)
+        {
+            target.RemoveModifier(modifier);
+        }
+
+        active.Modifiers.Clear();
     }
 
     /// <summary>Deactivate a PowerUp and unregister all its stat modifiers.</summary>
     private void RemovePowerUp(PowerUpConfig config)
     {
-        if (config is null || !_activePowerUps.TryGetValue(config, out var registered)) return;
+        if (config is null || !_activePowerUps.TryGetValue(config, out var active)) return;
 
-        StopDurationTask(config);
-
-        foreach (var (target, modifier) in registered)
-        {
-            target.RemoveModifier(modifier);
-        }
-
+        ClearModifiers(active);
         _activePowerUps.Remove(config);
         Debug.Log($"[PowerUpController] Deactivated: {config.Name}");
         OnPowerUpDeactivated?.Invoke(config);
-    }
-
-    private void StartDurationTask(PowerUpConfig config)
-    {
-        StopDurationTask(config);
-        var cts = new CancellationTokenSource();
-        _ = PowerUpDurationTask(config, cts.Token);
-        _durationTokens[config] = cts;
-    }
-
-    private void StopDurationTask(PowerUpConfig config)
-    {
-        if (config is null) return;
-
-        if (_durationTokens.TryGetValue(config, out var cts))
-        {
-            cts?.Cancel();
-            cts?.Dispose();
-            _durationTokens.Remove(config);
-        }
-    }
-
-    private void RefreshDuration(PowerUpConfig config)
-    {
-        StartDurationTask(config);
     }
 
     private void HandleGameReset()
@@ -191,10 +223,12 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
 
     private void ClearActivePowerUps()
     {
-        var activeConfigs = new List<PowerUpConfig>(_activePowerUps.Keys);
-        foreach (var config in activeConfigs)
+        _expiredPowerUps.Clear();
+        _expiredPowerUps.AddRange(_activePowerUps.Keys);
+
+        for (int i = 0; i < _expiredPowerUps.Count; i++)
         {
-            RemovePowerUp(config);
+            RemovePowerUp(_expiredPowerUps[i]);
         }
     }
 
@@ -216,13 +250,11 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
     {
         base.OnDestroy();
 
-        foreach (var cts in _durationTokens.Values)
+        foreach (var active in _activePowerUps.Values)
         {
-            cts?.Cancel();
-            cts?.Dispose();
+            ClearModifiers(active);
         }
 
-        _durationTokens.Clear();
         _activePowerUps.Clear();
         _activePickups.Clear();
     }

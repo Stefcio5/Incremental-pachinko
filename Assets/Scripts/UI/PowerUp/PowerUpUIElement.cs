@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Text;
+using BreakInfinity;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,16 +13,18 @@ public class PowerUpUIElement : MonoBehaviour
     [SerializeField] private Image _fillImage;
 
     private PowerUpConfig _config;
-    private float _endTime;
+    private PowerUpController _controller;
+    private float _duration;
     private Coroutine _updateRoutine;
 
-    public void Initialize(PowerUpConfig config, float duration)
+    public void Initialize(PowerUpConfig config, PowerUpController controller, float duration)
     {
         _config = config;
-        _endTime = Time.time + duration;
+        _controller = controller;
+        _duration = Mathf.Max(0.01f, duration);
 
         _nameText.text = config.Name;
-        _multiplierText.text = BuildEffectSummary(config);
+        _multiplierText.text = BuildEffectSummary(config, controller);
 
         if (_updateRoutine != null) StopCoroutine(_updateRoutine);
         _updateRoutine = StartCoroutine(UpdateTimerRoutine());
@@ -28,17 +32,17 @@ public class PowerUpUIElement : MonoBehaviour
 
     private IEnumerator UpdateTimerRoutine()
     {
-        while (Time.time < _endTime)
+        while (true)
         {
-            float remaining = _endTime - Time.time;
+            float remaining = GetRemainingDuration();
             _timerText.text = remaining.ToString("F1") + "s";
 
             if (_fillImage != null)
             {
-                float t = remaining / _config.Duration;
-                _fillImage.fillAmount = Mathf.Clamp01(t);
+                _fillImage.fillAmount = Mathf.Clamp01(remaining / _duration);
             }
 
+            if (remaining <= 0f) break;
             yield return null;
         }
 
@@ -46,25 +50,31 @@ public class PowerUpUIElement : MonoBehaviour
         if (_fillImage != null) _fillImage.fillAmount = 0f;
     }
 
-    private static string BuildEffectSummary(PowerUpConfig config)
+    private float GetRemainingDuration()
+    {
+        if (_controller is not null &&
+            _controller.TryGetRemainingDuration(_config, out float remaining))
+        {
+            return remaining;
+        }
+
+        return 0f;
+    }
+
+    private static string BuildEffectSummary(PowerUpConfig config, PowerUpController controller)
     {
         if (config.Effects == null || config.Effects.Count == 0)
             return string.Empty;
 
-        if (config.Effects.Count == 1)
-        {
-            var e = config.Effects[0];
-            return e.ModifierType == ModifierType.Multiplicative
-                ? $"x{e.Value}"
-                : $"+{e.Value}";
-        }
+        var parts = new StringBuilder();
 
-        var parts = new System.Text.StringBuilder();
-        foreach (var e in config.Effects)
+        foreach (var effect in config.Effects)
         {
             if (parts.Length > 0) parts.Append(", ");
-            parts.Append(e.ModifierType == ModifierType.Multiplicative ? $"x{e.Value}" : $"+{e.Value}");
+            parts.Append(effect.ModifierType == ModifierType.Multiplicative ? "x" : "+");
+            parts.Append(effect.Value);
         }
+
         return parts.ToString();
     }
 
