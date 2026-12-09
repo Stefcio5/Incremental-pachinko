@@ -62537,7 +62537,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: -1
-  m_MinHeight: -1
+  m_MinHeight: 65
   m_PreferredWidth: 1920
   m_PreferredHeight: 65
   m_FlexibleWidth: -1
@@ -71703,8 +71703,8 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1920, y: 1080}
-  m_ScreenMatchMode: 0
+  m_ReferenceResolution: {x: 600, y: 1080}
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -72206,10 +72206,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1287484399}
-  - {fileID: 259759041}
   - {fileID: 1266351144}
   - {fileID: 518469002}
   - {fileID: 2053462146}
+  - {fileID: 259759041}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -78213,6 +78213,7 @@ GameObject:
   - component: {fileID: 2053462146}
   - component: {fileID: 2053462148}
   - component: {fileID: 2053462147}
+  - component: {fileID: 2053462199}
   m_Layer: 5
   m_Name: MainLayout
   m_TagString: Untagged
@@ -78275,6 +78276,26 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2053462145}
   m_CullTransparentMesh: 1
+--- !u!114 &2053462199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2053462145}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272486e66fe40ff8c23969c54d31af1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _columns: {fileID: 2053462147}
+  _scaler: {fileID: 1899638123}
+  _shop: {fileID: 1727927658}
+  _playPanel: {fileID: 1003849880}
+  _boardArea: {fileID: 387264551}
+  _upgradeList: {fileID: 1743743216}
+  _boardFrame: {fileID: 447314658}
+  _camera: {fileID: 1648811352}
 --- !u!1 &2054778114
 GameObject:
   m_ObjectHideFlags: 0
