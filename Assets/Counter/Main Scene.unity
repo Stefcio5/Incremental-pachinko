@@ -2964,8 +2964,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5f12e7609ecd9f84d80fe8dc2bc5e202, type: 2}
   - {fileID: 11400000, guid: 7ffdeb9d8b25d4a4f9bd7ea048bf0954, type: 2}
   _powerUpPrefab: {fileID: 4944369671335591133, guid: 087f2d68412b6f540838e173e53882e4, type: 3}
-  _spawnChance: 0.5
   _spawnPositionFinder: {fileID: 300730816}
+  _dropChanceStat: {fileID: 11400000, guid: 8c6a97a6ea2f66b4caff379be6409f7f, type: 2}
+  _durationMultiplierStat: {fileID: 11400000, guid: 6d0279a7f7025c24c9b9c3fee06af8a9, type: 2}
+  _strengthMultiplierStat: {fileID: 11400000, guid: 0328589ba935fd1429216d934138e0ee, type: 2}
+  _stackingStat: {fileID: 11400000, guid: 3d27e90ada491b34997d297920a15f39, type: 2}
+  _maxActivePickups: 3
+  _maxStacks: 1
 --- !u!4 &79641694
 Transform:
   m_ObjectHideFlags: 0
