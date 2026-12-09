@@ -89,7 +89,7 @@ public class PowerUpUIManager : MonoBehaviour
         }
 
         element.Initialize(config, controller, duration);
-        _heading.text = $"POWER-UPS    {_activeElements.Count} / 2";
+        _heading.text = $"POWER-UPS    {_activeElements.Count}";
     }
 
     private void HandleDeactivated(PowerUpConfig config)
@@ -100,7 +100,7 @@ public class PowerUpUIManager : MonoBehaviour
             element.transform.SetAsLastSibling();
             _freeSlots.Enqueue(element);
             _activeElements.Remove(config);
-            _heading.text = $"POWER-UPS    {_activeElements.Count} / 2";
+            _heading.text = $"POWER-UPS    {_activeElements.Count}";
         }
     }
 

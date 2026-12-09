@@ -56,9 +56,9 @@ public class PowerUpUIElement : MonoBehaviour
         while (true)
         {
             float remaining = GetRemainingDuration();
-            bool urgent = remaining < 5f;
+            bool urgent = remaining < 2f;
             _timerText.color = urgent ? (Color)Urgent : Color.white;
-            _timerText.SetText(urgent ? "! {0:1}s" : "{0:1}s", remaining);
+            _timerText.SetText(urgent ? "{0:1}s" : "{0:1}s", remaining);
 
             if (_fillImage != null)
             {
