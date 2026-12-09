@@ -48945,7 +48945,7 @@ GameObject:
   - component: {fileID: 1266351145}
   - component: {fileID: 1266351148}
   m_Layer: 5
-  m_Name: Panel
+  m_Name: Active Power Ups
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48981,23 +48981,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 1266351143}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
+  m_Script: {fileID: 11500000, guid: 8a8695521f0d02e499659fee002a26c2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GridLayoutGroup
   m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 1
-  m_Spacing: 15
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 1
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
+    m_Left: 8
+    m_Right: 8
+    m_Top: 8
+    m_Bottom: 8
+  m_ChildAlignment: 0
+  m_StartCorner: 0
+  m_StartAxis: 0
+  m_CellSize: {x: 300, y: 58}
+  m_Spacing: {x: 8, y: 8}
+  m_Constraint: 1
+  m_ConstraintCount: 1
 --- !u!114 &1266351146
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49005,7 +49003,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1266351143}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -78293,6 +78291,8 @@ MonoBehaviour:
   _shop: {fileID: 1727927658}
   _playPanel: {fileID: 1003849880}
   _boardArea: {fileID: 387264551}
+  _powerUpCards: {fileID: 1266351145}
+  _bottomBar: {fileID: 1230427760}
   _upgradeList: {fileID: 1743743216}
   _boardFrame: {fileID: 447314658}
   _camera: {fileID: 1648811352}
