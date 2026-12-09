@@ -21,7 +21,6 @@ public class Tooltip : MonoBehaviour
     {
         _rectTransform = GetComponent<RectTransform>();
         _canvas = GetComponentInParent<Canvas>();
-        gameObject.SetActive(false);
     }
 
     public void SetText(string content, string header, bool followMouse, RectTransform target = null)
@@ -97,21 +96,18 @@ public class Tooltip : MonoBehaviour
         LayoutRebuilder.ForceRebuildLayoutImmediate(_rectTransform);
         Vector2 tooltipSize = _rectTransform.rect.size;
 
-        // Place tooltip so its left edge sits next to target's right edge
         _rectTransform.pivot = new Vector2(0f, 0.5f);
-        Vector2 anchored = new Vector2(rightCenter.x + _edgePadding, rightCenter.y);
-
-        // Clamp vertically within canvas
-        float halfH = tooltipSize.y * 0.5f;
-        float minY = canvasRect.rect.yMin + halfH;
-        float maxY = canvasRect.rect.yMax - halfH;
-        anchored.y = Mathf.Clamp(anchored.y, minY, maxY);
-
-        // Clamp horizontally within canvas (keep at right edge, but do not overflow)
-        float maxX = canvasRect.rect.xMax - tooltipSize.x;
-        anchored.x = Mathf.Min(anchored.x, maxX);
-
-        _rectTransform.anchoredPosition = anchored;
+        Rect bounds = canvasRect.rect;
+        Vector2 position = rightCenter + Vector2.right * _edgePadding;
+        if (position.x + tooltipSize.x > bounds.xMax)
+        {
+            Vector2 leftTop = WorldToCanvasLocal(canvasRect, cam, wc[1]);
+            position.x = (leftTop.x + rightTop.x - tooltipSize.x) * 0.5f;
+            position.y = rightTop.y + _edgePadding + tooltipSize.y * 0.5f;
+        }
+        position.x = Mathf.Clamp(position.x, bounds.xMin, bounds.xMax - tooltipSize.x);
+        position.y = Mathf.Clamp(position.y, bounds.yMin + tooltipSize.y * 0.5f, bounds.yMax - tooltipSize.y * 0.5f);
+        _rectTransform.position = canvasRect.TransformPoint(position);
     }
 
     private static Vector2 WorldToCanvasLocal(RectTransform canvasRect, Camera cam, Vector3 worldPos)

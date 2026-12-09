@@ -11,6 +11,7 @@ public class TooltipSystem : MonoBehaviour
         if (_instance == null)
         {
             _instance = this;
+            tooltip.gameObject.SetActive(false);
         }
         else
         {
@@ -20,8 +21,8 @@ public class TooltipSystem : MonoBehaviour
 
     public static void Show(string content, string header = "", bool followMouse = true, RectTransform target = null)
     {
-        _instance.tooltip.SetText(content, header, followMouse, target);
         _instance.tooltip.gameObject.SetActive(true);
+        _instance.tooltip.SetText(content, header, followMouse, target);
     }
     public static void Hide()
     {
