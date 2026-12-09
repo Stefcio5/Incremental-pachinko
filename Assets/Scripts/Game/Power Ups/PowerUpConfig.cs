@@ -6,8 +6,15 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PowerUpConfig", menuName = "Scriptable Objects/PowerUpConfig")]
 public class PowerUpConfig : ScriptableObject
 {
+    public const float DefaultPickupLifetime = 30f;
+
     public string Name;
     public float Duration;
+
+    [Tooltip("How long the pickup stays on the board before despawning, in seconds. Independent of Duration.")]
+    [SerializeField] private float _pickupLifetime = DefaultPickupLifetime;
+
+    public float PickupLifetime => _pickupLifetime > 0f ? _pickupLifetime : DefaultPickupLifetime;
 
     [Header("Effects")]
     [Tooltip("Each effect targets one stat with its own modifier type and value.")]

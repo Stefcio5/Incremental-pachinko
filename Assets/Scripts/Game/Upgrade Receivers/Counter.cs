@@ -8,8 +8,10 @@ public class Counter : UpgradeReceiver
 
     private void OnTriggerEnter(Collider collider)
     {
+        bool isBall = collider.gameObject.TryGetComponent<Ball>(out var ball);
+
         // Handle regular balls
-        if (collider.gameObject.TryGetComponent<Ball>(out var ball))
+        if (isBall)
         {
             BigDouble finalValue = GetFinalValue(ball);
             DataController.Instance.AddPoints(finalValue);
@@ -21,7 +23,12 @@ public class Counter : UpgradeReceiver
         {
             flyweight.Despawn();
             _spawnCounter.Remove(1);
-            PowerUpController.Instance.TrySpawnPowerUpPrefab();
+
+            // The drop roll belongs to the ball, not to any flyweight that reaches the counter.
+            if (isBall)
+            {
+                PowerUpController.Instance.OnBallDespawn();
+            }
         }
     }
 

@@ -6,17 +6,32 @@ using UnityEngine;
 
 public class PowerUpController : PersistentSingleton<PowerUpController>
 {
+    private const float DefaultDropChance = 0.1f;
+
     [SerializeField] private List<PowerUpConfig> _powerUps = new();
     [SerializeField] private PowerUpPickup _powerUpPrefab;
-    [SerializeField] private float _spawnChance = 0.1f;
     [SerializeField] private PowerUpSpawnPositionFinder _spawnPositionFinder;
+
+    [Header("Stats")]
+    [Tooltip("Absolute chance (0-1) that a Ball Despawn rolls a pickup.")]
+    [SerializeField] private BigDoubleSO _dropChanceStat;
+
+    [Header("Limits")]
+    [Tooltip("Safety cap on simultaneously existing pickups.")]
+    [SerializeField, Min(0)] private int _maxActivePickups = 3;
 
     /// <summary>Active powerup modifiers keyed by config. Each config can have multiple effects.</summary>
     private readonly Dictionary<PowerUpConfig, List<(BigDoubleSO target, StatModifier modifier)>> _activePowerUps = new();
     private readonly Dictionary<PowerUpConfig, CancellationTokenSource> _durationTokens = new();
+    private readonly HashSet<PowerUpPickup> _activePickups = new();
+
+    private bool _warnedMissingDropChance;
 
     public event Action<PowerUpConfig> OnPowerUpActivated;
     public event Action<PowerUpConfig> OnPowerUpDeactivated;
+
+    public int ActivePickupCount => _activePickups.Count;
+    public int MaxActivePickups => _maxActivePickups;
 
     private void OnEnable()
     {
@@ -37,21 +52,55 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
     }
 
     /// <summary>
-    /// Try to spawn a random PowerUp pickup in the world.
+    /// Single entry point for the drop roll, called when a ball despawns.
     /// Returns true when a pickup was successfully instantiated.
     /// </summary>
-    public bool TrySpawnPowerUpPrefab()
+    public bool OnBallDespawn()
     {
-        if (UnityEngine.Random.Range(0f, 1f) > _spawnChance) return false;
+        if (_activePickups.Count >= _maxActivePickups) return false;
+        if (UnityEngine.Random.value > GetDropChance()) return false;
         if (_powerUps.Count == 0 || _spawnPositionFinder is null || _powerUpPrefab is null) return false;
 
         int index = UnityEngine.Random.Range(0, _powerUps.Count);
         PowerUpConfig selectedPowerUp = _powerUps[index];
         Vector3 spawnPosition = _spawnPositionFinder.GetPowerUpSpawnPosition();
-        Instantiate(_powerUpPrefab, spawnPosition, Quaternion.Euler(0, 0, 90))
-            .Init(selectedPowerUp);
+        var pickup = Instantiate(_powerUpPrefab, spawnPosition, Quaternion.Euler(0, 0, 90));
+        pickup.Init(selectedPowerUp);
+        RegisterPickup(pickup);
 
         return true;
+    }
+
+    private float GetDropChance()
+    {
+        if (_dropChanceStat is null)
+        {
+            if (!_warnedMissingDropChance)
+            {
+                Debug.LogWarning($"[{nameof(PowerUpController)}] {nameof(_dropChanceStat)} is not assigned; using {DefaultDropChance}.");
+                _warnedMissingDropChance = true;
+            }
+
+            return DefaultDropChance;
+        }
+
+        return Mathf.Clamp01((float)_dropChanceStat.FinalValue.ToDouble());
+    }
+
+    private void RegisterPickup(PowerUpPickup pickup)
+    {
+        if (pickup is null) return;
+
+        _activePickups.Add(pickup);
+        pickup.Despawned += HandlePickupDespawned;
+    }
+
+    private void HandlePickupDespawned(PowerUpPickup pickup)
+    {
+        if (pickup is null) return;
+
+        pickup.Despawned -= HandlePickupDespawned;
+        _activePickups.Remove(pickup);
     }
 
     /// <summary>
@@ -151,11 +200,16 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
 
     private void ClearAllPickups()
     {
-        var pickups = FindObjectsByType<PowerUpPickup>(FindObjectsSortMode.None);
+        var pickups = FindObjectsByType<PowerUpPickup>();
         foreach (var pickup in pickups)
         {
+            if (pickup is null) continue;
+
+            pickup.Despawned -= HandlePickupDespawned;
             Destroy(pickup.gameObject);
         }
+
+        _activePickups.Clear();
     }
 
     protected override void OnDestroy()
@@ -170,5 +224,6 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
 
         _durationTokens.Clear();
         _activePowerUps.Clear();
+        _activePickups.Clear();
     }
 }
