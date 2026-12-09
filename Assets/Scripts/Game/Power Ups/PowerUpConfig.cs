@@ -8,6 +8,8 @@ public class PowerUpConfig : ScriptableObject
 {
     public const float DefaultPickupLifetime = 30f;
 
+    public enum IconType { Points, SpawnInterval }
+    public IconType Icon;
     public string Name;
     public float Duration;
 
