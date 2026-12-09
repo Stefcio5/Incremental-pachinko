@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BreakInfinity;
 using UnityEngine;
 
 public class PowerUpController : PersistentSingleton<PowerUpController>
@@ -17,9 +18,18 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
     [Tooltip("Multiplier applied to PowerUpConfig.Duration at activation.")]
     [SerializeField] private BigDoubleSO _durationMultiplierStat;
 
+    [Tooltip("Multiplier applied to every PowerUpEffect.Value at activation.")]
+    [SerializeField] private BigDoubleSO _strengthMultiplierStat;
+
+    [Tooltip("Gate for stacking: a value above zero unlocks it. Off by default.")]
+    [SerializeField] private BigDoubleSO _stackingStat;
+
     [Header("Limits")]
     [Tooltip("Safety cap on simultaneously existing pickups.")]
     [SerializeField, Min(0)] private int _maxActivePickups = 3;
+
+    [Tooltip("Maximum number of Power-Up stacks when stacking is unlocked.")]
+    [SerializeField, Min(1)] private int _maxStacks = 1;
 
     /// <summary>Active powerup state keyed by config. Each config can have multiple effects.</summary>
     private sealed class ActivePowerUp
@@ -131,6 +141,22 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
         return Mathf.Max(0f, config.Duration * GetMultiplier(_durationMultiplierStat));
     }
 
+    /// <summary>Value of one effect after Strength and the current stack count.</summary>
+    public BigDouble GetEffectValue(PowerUpConfig config, PowerUpEffect effect)
+    {
+        int stacks = config is not null && _activePowerUps.TryGetValue(config, out var active)
+            ? active.Stacks
+            : 1;
+
+        return effect.Value * GetMultiplier(_strengthMultiplierStat) * stacks;
+    }
+
+    private bool IsStackingEnabled()
+    {
+        if (_stackingStat is null) return false;
+        return _stackingStat.FinalValue.ToDouble() > 0d;
+    }
+
     /// <summary>Controller-owned remaining time, so the UI never runs a second clock.</summary>
     public bool TryGetRemainingDuration(PowerUpConfig config, out float remaining)
     {
@@ -175,9 +201,22 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
             RegisterModifiers(config, active);
             Debug.Log($"[PowerUpController] Activated: {config.Name}");
         }
+        else if (TryAddStack(active))
+        {
+            RegisterModifiers(config, active);
+            Debug.Log($"[PowerUpController] Stacked: {config.Name} x{active.Stacks}");
+        }
 
         active.EndTime = Time.time + GetEffectiveDuration(config);
         OnPowerUpActivated?.Invoke(config);
+    }
+
+    private bool TryAddStack(ActivePowerUp active)
+    {
+        if (!IsStackingEnabled() || active.Stacks >= _maxStacks) return false;
+
+        active.Stacks++;
+        return true;
     }
 
     private void RegisterModifiers(PowerUpConfig config, ActivePowerUp active)
@@ -188,7 +227,12 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
         {
             if (effect.Target is null) continue;
 
-            var modifier = new StatModifier(effect.ModifierType, ModifierSource.PowerUp, config.Name, effect.Value);
+            var modifier = new StatModifier(
+                effect.ModifierType,
+                ModifierSource.PowerUp,
+                config.Name,
+                GetEffectValue(config, effect));
+
             effect.Target.AddModifier(modifier);
             active.Modifiers.Add((effect.Target, modifier));
         }

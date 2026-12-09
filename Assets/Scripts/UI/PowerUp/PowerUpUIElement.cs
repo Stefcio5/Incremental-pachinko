@@ -71,8 +71,9 @@ public class PowerUpUIElement : MonoBehaviour
         foreach (var effect in config.Effects)
         {
             if (parts.Length > 0) parts.Append(", ");
+            BigDouble value = controller is not null ? controller.GetEffectValue(config, effect) : effect.Value;
             parts.Append(effect.ModifierType == ModifierType.Multiplicative ? "x" : "+");
-            parts.Append(effect.Value);
+            parts.Append(value);
         }
 
         return parts.ToString();
