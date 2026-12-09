@@ -24,3 +24,15 @@ Poniższe punkty są celowo odroczone. Nazwy i przykłady są kandydatami do dys
 - Czytelność przy wielu jednoczesnych kulkach oraz przy Active Ball Limit.
 - Koszt overdraw, cząsteczek i shaderów na WebGL; efekty muszą respektować budżet wydajności i pooling.
 - Dostępność: odróżnianie tierów również kształtem, wzorem lub efektem, nie wyłącznie kolorem.
+
+## Counter Skill Tree — model drzewka
+
+ADR-0007 i ADR-0021 ustalają ekonomię: Global Counter EXP równy 1:1 faktycznie przyznanym Points, jedna wspólna pula Global Skill Points, próg `Base XP × Growth^Skill Points Earned` i przetrwanie Layer Reset. Otwarty pozostaje model samego drzewka.
+
+- Który Counter Skill Tree jest właścicielem węzłów systemu power-upów — **Power-Up Drop**, **Power-Up Duration**, **Power-Up Strength**, **Power-Up Stacking**: drzewko konkretnego koloru, osobne drzewko globalne, czy osobny system progresji?
+- Czy węzły power-upów są wspólne dla wszystkich plansz, skoro drzewka są globalne, a power-upy działają w obrębie planszy?
+- Kształt węzłów: liniowe ścieżki czy graf z zależnościami; ile poziomów na węzeł; czy kosztują Global Skill Points, czy rozliczają się progami EXP.
+- Loadouty: ile węzłów może być aktywnych jednocześnie, czy można je przełączać między runami, czy istnieje respec i jaki ma koszt.
+- Milestone'y: co odblokowują i jak ograniczają jednoczesną moc — ADR-0021 wskazuje je jako mechanizm równoważący.
+- Green Respawn i Skill Range Bonus to jedyne opisane węzły; czy drzewka pozostałych kolorów dostają własne odpowiedniki i czy power-upy z nich korzystają.
+- Rozjazd źródeł: `docs/plans/trello-board.md:91-95` mówi „exp dla tego pudełka" i „Exp = Ball multiplier", a ADR-0021 to cofnął na rzecz jednej globalnej puli 1:1 z Points. Ustalić, czy trello przepisać, czy oznaczyć jako historyczne.
