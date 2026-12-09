@@ -1,4 +1,4 @@
-using BreakInfinity;
+﻿using BreakInfinity;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -39,11 +39,11 @@ public class GameHeaderUI : MonoBehaviour
     private void UpdateUI()
     {
         _pointsText.text =
-            $"<size=20><color=#9AA3AE>POINTS</color></size>\n<size=40>{DataController.Instance.CurrentGameData.points.Notate()}</size>";
+            $"<size=20><color=#9AA3AE>POINTS</color></size>\n<size=40><color=#FFCE76>{DataController.Instance.CurrentGameData.points.Notate()}</color></size>";
         _prestigePointsText.text =
-            $"<size=14><color=#9AA3AE>PRESTIGE POINTS</color></size>\n<size=24>{DataController.Instance.CurrentGameData.prestigePoints.Notate()}</size> <size=16><color=#9AA3AE>(+{DataController.Instance.CalculatePrestige().Notate()})</color></size>";
+            $"<size=18><color=#B0BEC1>PRESTIGE POINTS</color></size>\n<size=24>{DataController.Instance.CurrentGameData.prestigePoints.Notate()}</size> <size=20><color=#89E1CB>(+{DataController.Instance.CalculatePrestige().Notate()})</color></size>";
         _pointsToPrestigeText.text =
-            $"<size=14><color=#9AA3AE>NEXT PRESTIGE POINT</color></size>  <size=18>{DataController.Instance.PointsToNextPrestige().Notate()}</size>";
+            $"<size=18><color=#B0BEC1>NEXT PRESTIGE POINT</color></size>  <size=18>{DataController.Instance.PointsToNextPrestige().Notate()}</size>";
         _prestigeButton.interactable = DataController.Instance.CalculatePrestige() >= 1;
     }
 

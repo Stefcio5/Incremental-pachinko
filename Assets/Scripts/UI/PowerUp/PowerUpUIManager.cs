@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,10 +6,22 @@ public class PowerUpUIManager : MonoBehaviour
 {
     [SerializeField] private Transform _uiHolder;
     [SerializeField] private PowerUpUIElement _uiElementPrefab;
+    [SerializeField] private TMPro.TMP_Text _heading;
 
     private readonly Dictionary<PowerUpConfig, PowerUpUIElement> _activeElements = new();
+    private readonly Queue<PowerUpUIElement> _freeSlots = new();
     private Coroutine _subscribeRoutine;
     private bool _subscribed;
+
+    private void Awake()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            var slot = Instantiate(_uiElementPrefab, _uiHolder);
+            slot.ShowEmpty();
+            _freeSlots.Enqueue(slot);
+        }
+    }
 
     private void OnEnable()
     {
@@ -71,19 +83,24 @@ public class PowerUpUIManager : MonoBehaviour
 
         if (!_activeElements.TryGetValue(config, out var element) || element is null)
         {
-            element = Instantiate(_uiElementPrefab, _uiHolder);
+            element = _freeSlots.Count > 0 ? _freeSlots.Dequeue() : Instantiate(_uiElementPrefab, _uiHolder);
+            element.transform.SetSiblingIndex(_activeElements.Count);
             _activeElements[config] = element;
         }
 
         element.Initialize(config, controller, duration);
+        _heading.text = $"POWER-UPS    {_activeElements.Count} / 2";
     }
 
     private void HandleDeactivated(PowerUpConfig config)
     {
         if (_activeElements.TryGetValue(config, out var element))
         {
-            Destroy(element.gameObject);
+            element.ShowEmpty();
+            element.transform.SetAsLastSibling();
+            _freeSlots.Enqueue(element);
             _activeElements.Remove(config);
+            _heading.text = $"POWER-UPS    {_activeElements.Count} / 2";
         }
     }
 

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Text;
 using BreakInfinity;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +13,13 @@ public class PowerUpUIElement : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _timerText;
     [SerializeField] private Image _fillImage;
 
+    [SerializeField] private Image _track;
+    [SerializeField] private Image _icon;
+    [SerializeField] private Sprite _pointsIcon, _spawnIcon;
+    [SerializeField] private CanvasGroup _surface;
+    private static readonly Color32 Points = new(255, 206, 118, 255);
+    private static readonly Color32 Spawn = new(137, 225, 203, 255);
+    private static readonly Color32 Urgent = new(255, 154, 137, 255);
     private PowerUpConfig _config;
     private PowerUpController _controller;
     private float _duration;
@@ -19,7 +27,20 @@ public class PowerUpUIElement : MonoBehaviour
 
     public void Initialize(PowerUpConfig config, PowerUpController controller, float duration)
     {
+        bool entering = _config == null;
         _config = config;
+        bool spawn = config.Icon == PowerUpConfig.IconType.SpawnInterval;
+        Color accent = spawn ? Spawn : Points;
+        _icon.sprite = spawn ? _spawnIcon : _pointsIcon;
+        _icon.color = _fillImage.color = _multiplierText.color = accent;
+        _icon.enabled = _track.enabled = _fillImage.enabled = true;
+        _nameText.color = Color.white;
+        if (entering)
+        {
+            _surface.DOKill();
+            _surface.alpha = 0f;
+            _surface.DOFade(1f, 0.16f);
+        }
         _controller = controller;
         _duration = Mathf.Max(0.01f, duration);
 
@@ -35,7 +56,9 @@ public class PowerUpUIElement : MonoBehaviour
         while (true)
         {
             float remaining = GetRemainingDuration();
-            _timerText.text = remaining.ToString("F1") + "s";
+            bool urgent = remaining < 5f;
+            _timerText.color = urgent ? (Color)Urgent : Color.white;
+            _timerText.SetText(urgent ? "! {0:1}s" : "{0:1}s", remaining);
 
             if (_fillImage != null)
             {
@@ -79,8 +102,22 @@ public class PowerUpUIElement : MonoBehaviour
         return parts.ToString();
     }
 
+    public void ShowEmpty()
+    {
+        if (_updateRoutine != null) StopCoroutine(_updateRoutine);
+        _updateRoutine = null;
+        _config = null;
+        _surface.DOKill();
+        _surface.alpha = 1f;
+        _icon.enabled = _track.enabled = _fillImage.enabled = false;
+        _nameText.text = "Empty slot";
+        _nameText.color = new Color32(176, 190, 193, 255);
+        _multiplierText.text = _timerText.text = string.Empty;
+    }
+
     private void OnDestroy()
     {
+        _surface.DOKill();
         if (_updateRoutine != null) StopCoroutine(_updateRoutine);
     }
 }
