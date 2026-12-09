@@ -1,11 +1,13 @@
 # Trello — Incremental pachinko (znormalizowany eksport)
 
-- **Źródło:** `docs/plans/6RQ6hfUK - incremental-pachinko.json` (eksport tablicy Trello)
+- **Źródło:** eksport tablicy Trello z 2025-06-18 (surowy plik JSON usunięty; to migawka historyczna)
 - **Ostatnia aktywność tablicy w eksporcie:** 2025-06-18
 - **Karty:** 14 (1 „Currently working on”, 1 „To Do”, 4 „Done”, 8 „Planning”)
 - **Etykiety:** brak nazw (tylko kolory), więc nie niosą informacji.
 
 > Ten plik jest wiernym odtworzeniem kart. Sekcja „Analiza” na końcu jest **moją interpretacją** i służy jako materiał do grillowania — nie jako ustalona decyzja.
+
+> **Uwaga (2026-12-09):** eksport jest starszy niż ADR-0021, który zastąpił per-kolorowe pule EXP jedną globalną pulą 1:1 z Points. Karty poniżej są zapisem myślenia z 2025-06-18, nie aktualnym planem; źródłem prawdy są `docs/adr/` i `GLOSSARY.md`.
 
 ---
 
