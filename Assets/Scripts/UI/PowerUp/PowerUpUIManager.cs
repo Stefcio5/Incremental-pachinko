@@ -9,19 +9,8 @@ public class PowerUpUIManager : MonoBehaviour
     [SerializeField] private TMPro.TMP_Text _heading;
 
     private readonly Dictionary<PowerUpConfig, PowerUpUIElement> _activeElements = new();
-    private readonly Queue<PowerUpUIElement> _freeSlots = new();
     private Coroutine _subscribeRoutine;
     private bool _subscribed;
-
-    private void Awake()
-    {
-        for (int i = 0; i < 2; i++)
-        {
-            var slot = Instantiate(_uiElementPrefab, _uiHolder);
-            slot.ShowEmpty();
-            _freeSlots.Enqueue(slot);
-        }
-    }
 
     private void OnEnable()
     {
@@ -40,6 +29,9 @@ public class PowerUpUIManager : MonoBehaviour
         }
 
         Unsubscribe();
+        foreach (var element in _activeElements.Values)
+            Destroy(element.gameObject);
+        _activeElements.Clear();
     }
 
     private IEnumerator SubscribeWhenControllerReady()
@@ -59,6 +51,9 @@ public class PowerUpUIManager : MonoBehaviour
         controller.OnPowerUpActivated += HandleActivated;
         controller.OnPowerUpDeactivated += HandleDeactivated;
         _subscribed = true;
+        foreach (var config in controller.ActiveConfigs)
+            HandleActivated(config);
+        UpdateHeading();
         return true;
     }
 
@@ -81,35 +76,27 @@ public class PowerUpUIManager : MonoBehaviour
         var controller = PowerUpController.TryGetInstance();
         float duration = controller is not null ? controller.GetEffectiveDuration(config) : config.Duration;
 
-        if (!_activeElements.TryGetValue(config, out var element) || element is null)
+        if (!_activeElements.TryGetValue(config, out var element))
         {
-            element = _freeSlots.Count > 0 ? _freeSlots.Dequeue() : Instantiate(_uiElementPrefab, _uiHolder);
-            element.transform.SetSiblingIndex(_activeElements.Count);
+            element = Instantiate(_uiElementPrefab, _uiHolder);
             _activeElements[config] = element;
         }
 
         element.Initialize(config, controller, duration);
-        _heading.text = $"POWER-UPS    {_activeElements.Count}";
+        UpdateHeading();
     }
 
     private void HandleDeactivated(PowerUpConfig config)
     {
-        if (_activeElements.TryGetValue(config, out var element))
+        if (_activeElements.Remove(config, out var element))
         {
-            element.ShowEmpty();
-            element.transform.SetAsLastSibling();
-            _freeSlots.Enqueue(element);
-            _activeElements.Remove(config);
-            _heading.text = $"POWER-UPS    {_activeElements.Count}";
+            Destroy(element.gameObject);
+            UpdateHeading();
         }
     }
 
-    private void OnDestroy()
+    private void UpdateHeading()
     {
-        foreach (var kvp in _activeElements)
-        {
-            if (kvp.Value != null) Destroy(kvp.Value.gameObject);
-        }
-        _activeElements.Clear();
+        _heading.text = $"Power Ups    {_activeElements.Count}";
     }
 }

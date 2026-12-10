@@ -102,19 +102,6 @@ public class PowerUpUIElement : MonoBehaviour
         return parts.ToString();
     }
 
-    public void ShowEmpty()
-    {
-        if (_updateRoutine != null) StopCoroutine(_updateRoutine);
-        _updateRoutine = null;
-        _config = null;
-        _surface.DOKill();
-        _surface.alpha = 1f;
-        _icon.enabled = _track.enabled = _fillImage.enabled = false;
-        _nameText.text = "Empty slot";
-        _nameText.color = new Color32(176, 190, 193, 255);
-        _multiplierText.text = _timerText.text = string.Empty;
-    }
-
     private void OnDestroy()
     {
         _surface.DOKill();

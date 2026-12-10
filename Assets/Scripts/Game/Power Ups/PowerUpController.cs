@@ -48,6 +48,7 @@ public class PowerUpController : PersistentSingleton<PowerUpController>
     public event Action<PowerUpConfig> OnPowerUpActivated;
     public event Action<PowerUpConfig> OnPowerUpDeactivated;
 
+    public IEnumerable<PowerUpConfig> ActiveConfigs => _activePowerUps.Keys;
     public int ActivePickupCount => _activePickups.Count;
     public int MaxActivePickups => _maxActivePickups;
 
