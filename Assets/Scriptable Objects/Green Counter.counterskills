@@ -1,0 +1,534 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 61
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 12501, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Green Counter
+  m_EditorClassIdentifier: UnityEditor.dll::Unity.GraphToolkit.Editor.Implementation.GraphObjectImp
+  m_GraphModel:
+    rid: 1670506947274080346
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1670506947274080346
+      type: {class: GraphModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 10011684030081521078
+          m_Value1: 2071585639205237633
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: b6d575c894a5f08a81f3a0c229c0bf1c
+        m_Name: 
+        m_GraphNodeModels:
+        - rid: 1670506947274080349
+        - rid: 1670506947274080350
+        - rid: 1670506947274080351
+        - rid: 1670506947274080352
+        m_GraphWireModels:
+        - rid: 1670506947274080353
+        - rid: 1670506947274080354
+        - rid: 1670506947274080355
+        - rid: 1670506947274080356
+        m_GraphStickyNoteModels: []
+        m_GraphPlacematModels: []
+        m_GraphVariableModels: []
+        m_GraphPortalModels: []
+        m_SectionModels:
+        - rid: 1670506947274080347
+        m_LocalSubgraphs: []
+        m_LastKnownBounds:
+          serializedVersion: 2
+          x: 0
+          y: 0
+          width: 661
+          height: 749
+        m_GraphElementMetaData:
+        - m_Guid:
+            m_Value0: 10463710507351032590
+            m_Value1: 13014263737178128954
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 0e432e6f449136913a02c09beaf39bb4
+          m_Category: 0
+          m_Index: 0
+        - m_Guid:
+            m_Value0: 2722893325389111011
+            m_Value1: 10690962638385795464
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: e39e198d0da9c9258851f55fe0ed5d94
+          m_Category: 0
+          m_Index: 1
+        - m_Guid:
+            m_Value0: 3799327551782947048
+            m_Value1: 7696907301738964596
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: e888605547ecb93474e6423569e8d06a
+          m_Category: 0
+          m_Index: 2
+        - m_Guid:
+            m_Value0: 14884063236985021571
+            m_Value1: 12281482631958019723
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 8364f1a6a7d08ece8bbefc38629770aa
+          m_Category: 0
+          m_Index: 3
+        - m_Guid:
+            m_Value0: 12720026925691551145
+            m_Value1: 18377152491263019493
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: a9bd3f67189d86b0e5c9ea10d3c208ff
+          m_Category: 2
+          m_Index: 0
+        - m_Guid:
+            m_Value0: 5493038663945194369
+            m_Value1: 15972071459389840175
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 818bf0bd8f313b4c2f1b16605e32a8dd
+          m_Category: 2
+          m_Index: 1
+        - m_Guid:
+            m_Value0: 4394389982422212285
+            m_Value1: 8051382318615724820
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: bd9ecf126802fc3c1483f38b8f41bc6f
+          m_Category: 2
+          m_Index: 2
+        - m_Guid:
+            m_Value0: 4603267407867237362
+            m_Value1: 3224476868298846390
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: f2530f7c5117e23fb6b06ab1a0a4bf2c
+          m_Category: 2
+          m_Index: 3
+        m_EntryPoint:
+          rid: 1670506947274080349
+        m_Graph:
+          rid: 1670506947274080348
+    - rid: 1670506947274080347
+      type: {class: SectionModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 879358082917947120
+          m_Value1: 12267817415924306668
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: f056b172841b340cecd2842df10a40aa
+        m_Version: 2
+        m_Items: []
+        m_Title: 
+    - rid: 1670506947274080348
+      type: {class: CounterSkillGraph, ns: , asm: Assembly-CSharp-Editor}
+      data: 
+    - rid: 1670506947274080349
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 10463710507351032590
+          m_Value1: 13014263737178128954
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 0e432e6f449136913a02c09beaf39bb4
+        m_Version: 2
+        m_Position: {x: 220, y: 560}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - __option_Skill name
+          - __option_Description
+          - __option_Max rank
+          - __option_First rank cost
+          - __option_Extra cost per rank
+          m_ValueList:
+          - rid: 1670506947274080357
+          - rid: 1670506947274080358
+          - rid: 1670506947274080359
+          - rid: 1670506947274080360
+          - rid: 1670506947274080361
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 1670506947274080362
+    - rid: 1670506947274080350
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 2722893325389111011
+          m_Value1: 10690962638385795464
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: e39e198d0da9c9258851f55fe0ed5d94
+        m_Version: 2
+        m_Position: {x: 0, y: 280}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - __option_Skill name
+          - __option_Description
+          - __option_Max rank
+          - __option_First rank cost
+          - __option_Extra cost per rank
+          m_ValueList:
+          - rid: 1670506947274080363
+          - rid: 1670506947274080364
+          - rid: 1670506947274080365
+          - rid: 1670506947274080366
+          - rid: 1670506947274080367
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 1670506947274080368
+    - rid: 1670506947274080351
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 3799327551782947048
+          m_Value1: 7696907301738964596
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: e888605547ecb93474e6423569e8d06a
+        m_Version: 2
+        m_Position: {x: 440, y: 280}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - __option_Skill name
+          - __option_Description
+          - __option_Max rank
+          - __option_First rank cost
+          - __option_Extra cost per rank
+          m_ValueList:
+          - rid: 1670506947274080369
+          - rid: 1670506947274080370
+          - rid: 1670506947274080371
+          - rid: 1670506947274080372
+          - rid: 1670506947274080373
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 1670506947274080374
+    - rid: 1670506947274080352
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 14884063236985021571
+          m_Value1: 12281482631958019723
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 8364f1a6a7d08ece8bbefc38629770aa
+        m_Version: 2
+        m_Position: {x: 220, y: 0}
+        m_Title: 
+        m_Tooltip: 
+        m_NodePreviewModel:
+          rid: -2
+        m_State: 0
+        m_InputConstantsById:
+          m_KeyList:
+          - __option_Skill name
+          - __option_Description
+          - __option_Max rank
+          - __option_First rank cost
+          - __option_Extra cost per rank
+          m_ValueList:
+          - rid: 1670506947274080375
+          - rid: 1670506947274080376
+          - rid: 1670506947274080377
+          - rid: 1670506947274080378
+          - rid: 1670506947274080379
+        m_InputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_OutputPortInfos:
+          expandedPortsById:
+            m_KeyList: []
+            m_ValueList: 
+        m_Collapsed: 0
+        m_CurrentModeIndex: 0
+        m_ElementColor:
+          m_Color: {r: 0, g: 0, b: 0, a: 0}
+          m_HasUserColor: 0
+        m_Node:
+          rid: 1670506947274080380
+    - rid: 1670506947274080353
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 12720026925691551145
+          m_Value1: 18377152491263019493
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: a9bd3f67189d86b0e5c9ea10d3c208ff
+        m_Version: 2
+        m_FromPortReference:
+          m_NodeModelGuid:
+            m_Value0: 10463710507351032590
+            m_Value1: 13014263737178128954
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 0e432e6f449136913a02c09beaf39bb4
+          m_UniqueId: Unlocks
+          m_PortDirection: 2
+          m_PortOrientation: 0
+          m_Title: Unlocks
+        m_ToPortReference:
+          m_NodeModelGuid:
+            m_Value0: 2722893325389111011
+            m_Value1: 10690962638385795464
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: e39e198d0da9c9258851f55fe0ed5d94
+          m_UniqueId: Requires all
+          m_PortDirection: 1
+          m_PortOrientation: 0
+          m_Title: Requires all
+    - rid: 1670506947274080354
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 5493038663945194369
+          m_Value1: 15972071459389840175
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 818bf0bd8f313b4c2f1b16605e32a8dd
+        m_Version: 2
+        m_FromPortReference:
+          m_NodeModelGuid:
+            m_Value0: 10463710507351032590
+            m_Value1: 13014263737178128954
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 0e432e6f449136913a02c09beaf39bb4
+          m_UniqueId: Unlocks
+          m_PortDirection: 2
+          m_PortOrientation: 0
+          m_Title: Unlocks
+        m_ToPortReference:
+          m_NodeModelGuid:
+            m_Value0: 3799327551782947048
+            m_Value1: 7696907301738964596
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: e888605547ecb93474e6423569e8d06a
+          m_UniqueId: Requires all
+          m_PortDirection: 1
+          m_PortOrientation: 0
+          m_Title: Requires all
+    - rid: 1670506947274080355
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 4394389982422212285
+          m_Value1: 8051382318615724820
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: bd9ecf126802fc3c1483f38b8f41bc6f
+        m_Version: 2
+        m_FromPortReference:
+          m_NodeModelGuid:
+            m_Value0: 2722893325389111011
+            m_Value1: 10690962638385795464
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: e39e198d0da9c9258851f55fe0ed5d94
+          m_UniqueId: Unlocks
+          m_PortDirection: 2
+          m_PortOrientation: 0
+          m_Title: Unlocks
+        m_ToPortReference:
+          m_NodeModelGuid:
+            m_Value0: 14884063236985021571
+            m_Value1: 12281482631958019723
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 8364f1a6a7d08ece8bbefc38629770aa
+          m_UniqueId: Requires all
+          m_PortDirection: 1
+          m_PortOrientation: 0
+          m_Title: Requires all
+    - rid: 1670506947274080356
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 4603267407867237362
+          m_Value1: 3224476868298846390
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: f2530f7c5117e23fb6b06ab1a0a4bf2c
+        m_Version: 2
+        m_FromPortReference:
+          m_NodeModelGuid:
+            m_Value0: 3799327551782947048
+            m_Value1: 7696907301738964596
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: e888605547ecb93474e6423569e8d06a
+          m_UniqueId: Unlocks
+          m_PortDirection: 2
+          m_PortOrientation: 0
+          m_Title: Unlocks
+        m_ToPortReference:
+          m_NodeModelGuid:
+            m_Value0: 14884063236985021571
+            m_Value1: 12281482631958019723
+          m_NodeModelHashGuid:
+            serializedVersion: 2
+            Hash: 8364f1a6a7d08ece8bbefc38629770aa
+          m_UniqueId: Requires all
+          m_PortDirection: 1
+          m_PortOrientation: 0
+          m_Title: Requires all
+    - rid: 1670506947274080357
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: Green Respawn
+    - rid: 1670506947274080358
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: Natychmiastowy spawn po trafieniu Green Counter.
+    - rid: 1670506947274080359
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 3
+    - rid: 1670506947274080360
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 1670506947274080361
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 1670506947274080362
+      type: {class: CounterSkillNode, ns: , asm: Assembly-CSharp-Editor}
+      data: 
+    - rid: 1670506947274080363
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: Skill Range Bonus
+    - rid: 1670506947274080364
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: "Dodatkowy zasi\u0119g przy Green Respawn."
+    - rid: 1670506947274080365
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 1670506947274080366
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 2
+    - rid: 1670506947274080367
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 1670506947274080368
+      type: {class: CounterSkillNode, ns: , asm: Assembly-CSharp-Editor}
+      data: 
+    - rid: 1670506947274080369
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: Premia Ball Value
+    - rid: 1670506947274080370
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: "Premia do warto\u015Bci z Ball Value."
+    - rid: 1670506947274080371
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 2
+    - rid: 1670506947274080372
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 1670506947274080373
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 1670506947274080374
+      type: {class: CounterSkillNode, ns: , asm: Assembly-CSharp-Editor}
+      data: 
+    - rid: 1670506947274080375
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: Szerszy respawn
+    - rid: 1670506947274080376
+      type: {class: 'Constant`1[[System.String, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: Dodatkowa jednostka Skill Range Bonus.
+    - rid: 1670506947274080377
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 1
+    - rid: 1670506947274080378
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 2
+    - rid: 1670506947274080379
+      type: {class: 'Constant`1[[System.Int32, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0
+    - rid: 1670506947274080380
+      type: {class: CounterSkillNode, ns: , asm: Assembly-CSharp-Editor}
+      data: 
