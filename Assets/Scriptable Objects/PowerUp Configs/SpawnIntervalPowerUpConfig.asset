@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SpawnIntervalPowerUpConfig
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpConfig
   Icon: 1
-  Name: Spawn Interval PowerUp
+  Name: Spawn Interval
   Duration: 5
   Effects:
   - Target: {fileID: 11400000, guid: ca2949efe9c02364c985b7fe2b408133, type: 2}

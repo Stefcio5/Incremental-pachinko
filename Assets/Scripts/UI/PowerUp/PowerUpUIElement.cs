@@ -32,7 +32,7 @@ public class PowerUpUIElement : MonoBehaviour
         bool spawn = config.Icon == PowerUpConfig.IconType.SpawnInterval;
         Color accent = spawn ? Spawn : Points;
         _icon.sprite = spawn ? _spawnIcon : _pointsIcon;
-        _icon.color = _fillImage.color = _multiplierText.color = accent;
+        _icon.color = _multiplierText.color = accent;
         _icon.enabled = _track.enabled = _fillImage.enabled = true;
         _nameText.color = Color.white;
         if (entering)
