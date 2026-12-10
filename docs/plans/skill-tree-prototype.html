@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter Skill Trees · prototyp Pachinko</title>
+<style>
+@font-face{font-family:Rubik;src:url("../../Assets/Fonts/Rubik-Regular.ttf")}*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#10191b;--panel:#192628;--line:#354648;--ink:#f4efe3;--dim:#b1bfba;--mint:#9aefbd;--blue:#99d9ff;--gold:#ffcf80;--accent:var(--mint)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif}
+main,header>.inner{max-width:1260px;margin:auto;padding:0 clamp(16px,4vw,60px)}
+header{border-bottom:1px solid var(--line);background:#152022}
+header>.inner,.top,.toolbar,.foot,.wallet,.tabs,.goalbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header>.inner{min-height:62px;justify-content:space-between}.brand{letter-spacing:.13em;font-weight:800}.brand i{display:inline-block;color:var(--gold);letter-spacing:-.24em;margin-right:12px}
+a{color:var(--dim)}.top,.toolbar,.foot{justify-content:space-between}.top{margin:32px 0 25px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4vw,57px);line-height:1.04;letter-spacing:-.06em}h2{font-size:26px;letter-spacing:-.045em}h3{font-size:19px}
+small,.small{font-size:13px;color:var(--dim)}.eyebrow{font:700 11px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--dim)}
+.wallet{gap:12px;border-left:3px solid var(--gold);padding-left:15px}.wallet strong{font:700 34px/1 Consolas,monospace;color:var(--gold)}
+button,select{font:inherit;color:inherit;background:#203033;border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer}
+button:hover:enabled,select:hover{border-color:var(--dim)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.55;cursor:default}
+.tabs{gap:4px}.tabs button[aria-pressed=true],.goalbar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.toolbar{margin-bottom:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(254px,31%);gap:14px}.surface,.detail,.sim{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.surface{padding:21px}.detail{padding:24px;display:flex;flex-direction:column;align-items:stretch;gap:16px;border-top:3px solid var(--accent)}
+.detail p{color:var(--dim)}.readout{border-block:1px solid var(--line);padding:13px 0}.readout strong{display:block;color:var(--accent);font-size:24px}
+.buy{background:var(--gold);color:#24231b;font-weight:700;margin-top:auto}.crest,.medal{display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#3e5453,#142123 73%);color:var(--accent);border:2px solid currentColor;border-radius:50%;box-shadow:0 0 0 4px #172225,0 0 0 5px #52615c;font:700 28px/1 Consolas,monospace}
+.crest{width:53px;height:53px}.map{position:relative;height:336px;margin-top:12px;border:1px solid #354442;border-radius:12px;background:radial-gradient(#41544e 1px,transparent 1.6px) 0 0/19px 19px,#122021}
+.map svg{width:100%;height:100%;position:absolute;inset:0}.map line{stroke:#667571;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:5 5}.map line.lit{stroke:var(--accent);stroke-dasharray:none}
+.pin{position:absolute;transform:translate(-50%,-26px);border:0;background:none;width:44%;padding:0;text-align:center;pointer-events:none}.pin>*{pointer-events:auto}
+.medal{width:50px;height:50px;margin:auto}.pin[aria-pressed=true] .medal{outline:2px solid var(--gold);outline-offset:6px}.pin.locked .medal{color:#a7b3af;border-style:dashed}.caption{display:table;margin:8px auto 0;background:#142123;padding:1px 5px;border-radius:4px;font-size:14px;font-weight:bold}.caption small{display:block;font:12px/1.3 Consolas,monospace}
+.foot{padding:16px 0}.foot button{font-size:13px}.switcher{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;white-space:nowrap;background:#f3edde;color:#142023;border:1px solid #756e60;border-radius:24px;padding:5px;box-shadow:0 4px 20px #0006;z-index:3;font-size:14px}.switcher button{color:inherit;background:transparent;border:0;border-radius:50%;font-weight:bold}
+.sim{padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.sim output{color:var(--blue)}main{padding-bottom:85px}
+.ledger{margin-top:16px}.ledger h3{margin:14px 0 3px;color:var(--accent)}.row{display:flex;width:100%;align-items:center;gap:10px;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;background:transparent;padding:10px 6px}.row[aria-pressed=true]{background:#324441;border-left:3px solid var(--gold)}.row b{flex:1}.row small{font-family:Consolas,monospace}
+.goalbar{gap:6px;margin:12px 0}.goalbar button{font-size:14px}.route{border-left:2px solid var(--accent);margin:18px 0 8px 12px;padding-left:17px}.route button{margin:7px 0;border-radius:9px;border:1px solid var(--line);background:#213133}.target{margin-top:15px;background:#102123;padding:16px;border-radius:10px}.target strong{display:block;font-size:23px;color:var(--accent)}details{margin-top:15px;color:var(--dim);font-size:14px}summary{cursor:pointer}details p{margin:7px 0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.surface,.detail{padding:15px}.map{height:360px}.top{margin:20px 0}.detail{gap:10px}.brand{font-size:14px}.row{flex-wrap:wrap}.row small{font-size:12px}}
+</style></head>
+<body><header><div class="inner"><span class="brand"><i aria-hidden="true">●●●</i> PACHINKO</span><a href="main-ui-variants.html">Warianty głównego UI ↗</a></div></header>
+<main><div class="top"><div><div class="eyebrow">Progresja globalna</div><h1>Counter Skill Trees</h1></div><div class="wallet"><strong id="balance"></strong><div><b>Global Skill Points</b><br><small id="spent"></small></div></div></div>
+<div class="toolbar"><div class="tabs" id="tabs"></div><small id="context"></small></div>
+<div class="layout"><section class="surface" id="surface"></section><aside class="detail" id="detail"></aside></div>
+<div class="foot"><small id="message" role="status">Wybierz węzeł, aby zobaczyć jego efekt i koszt.</small><div><button id="award">Dodaj 3 SP do próby</button> <button id="reset">Reset próby</button></div></div>
+<div class="sim"><div><div class="eyebrow">Symulacja ponownego zebrania</div><b>Points Power-Up</b> · <output id="effect"></output></div><button id="pickup">Zbierz pickup</button></div>
+<details><summary>Założenia i przebieg próby</summary><p>Startujesz w środku progresji z aktywnym systemem power-upów. W Blue Counter kup obie odnogi prowadzące do Power-Up Stacking. Zbierz ten sam pickup kilka razy przed wygaśnięciem i porównaj siłę efektu. Symulator pokazuje kolejne zebrania w tej samej chwili gry.</p><p>W Green Counter sprawdź koszt kolejnych rang Green Respawn i zobacz, ile punktów pozostaje na drugi kolor. Przełącz widok strzałkami, żeby porównać dokładnie ten sam stan.</p><p>Kolor power-upów, koszty, wartości, połączenia i limit dwóch stacków są robocze. Dodatkowe punkty i reset służą wyłącznie do porównania wariantów. Zakupy trwają do odświeżenia strony. <a href="../research/skill-trees.md">Notatka projektowa</a></p></details></main>
+<nav class="switcher" aria-label="Wariant prototypu"><button id="prev" aria-label="Poprzedni wariant">←</button><b id="variantLabel"></b><button id="next" aria-label="Następny wariant">→</button></nav>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const variants={A:'Mapa pinów',B:'Katalog ulepszeń',C:'Droga do celu'};
+const colors={green:'Green Counter',blue:'Blue Counter'};
+const nodes={
+ respawn:{color:'green',name:'Green Respawn',icon:'↻',max:3,cost:[1,2,3],req:[],value:r=>r*10+'%',desc:'Trafienie Green Counter może natychmiast zespawnować kulkę poza Spawn Interval. Na Stock Board zużywa Stock.'},
+ range:{color:'green',name:'Skill Range Bonus',icon:'↔',max:1,cost:[2],req:['respawn'],value:r=>'+'+r+' do zasięgu',desc:'Jednorazowo zwiększa zasięg pozycji dla kulki z Green Respawn, do Maximum Spawn Range.'},
+ value:{color:'green',name:'Premia Ball Value',icon:'×',max:2,cost:[1,2],req:['respawn'],value:r=>'×'+(1+r*.1).toFixed(2),desc:'Mnoży wartość uzyskaną z ulepszenia Ball Value. Zachowujesz zakupiony poziom tego upgrade’u.'},
+ edge:{color:'green',name:'Szerszy respawn',icon:'⇔',max:1,cost:[2],req:['range','value'],value:r=>r?'+1 dodatkowo':'bez premii',desc:'Dodaje kolejną jednostkę do Skill Range Bonus. Nadal obowiązuje Maximum Spawn Range.'},
+ drop:{color:'blue',name:'Power-Up Drop',icon:'◇',max:2,cost:[1,2],req:[],value:r=>'+'+r+' pp.',desc:'Zwiększa szansę na pickup przy Ball Despawn o 1 punkt procentowy na rangę.'},
+ duration:{color:'blue',name:'Power-Up Duration',icon:'◷',max:2,cost:[1,2],req:['drop'],value:r=>'×'+(1+r*.2).toFixed(1),desc:'Wydłuża bazowy czas efektu. Dla Points Power-Up jedna ranga zmienia 5 sekund w 6.'},
+ strength:{color:'blue',name:'Power-Up Strength',icon:'↑',max:2,cost:[1,2],req:['drop'],value:r=>'×'+(1+r*.25).toFixed(2),desc:'Wzmacnia skonfigurowaną wartość efektu. Dla Points Power-Up pierwsza ranga zmienia ×2 w ×2,5.'},
+ stack:{color:'blue',name:'Power-Up Stacking',icon:'≋',max:1,cost:[3],req:['duration','strength'],value:r=>r?'2 stacki':'1 stack',desc:'Ponowne zebranie aktywnego power-upu odświeża czas i dodaje stack siły do limitu. Sprawdź efekt na pickupie poniżej.'}
+};
+const ids=Object.keys(nodes);
+const goals={green:'edge',blue:'stack'};
+const initial=()=>Object.fromEntries(ids.map(id=>[id,0]));
+let ranks=initial(), earned=8, stacks=0, selected='respawn', target='edge';
+const query=new URLSearchParams(location.search).get('variant');
+let variant=Object.hasOwn(variants,query)?query:'A';
+const color=()=>nodes[selected].color;
+const group=c=>ids.filter(id=>nodes[id].color===c);
+const spent=()=>ids.reduce((sum,id)=>sum+nodes[id].cost.slice(0,ranks[id]).reduce((a,b)=>a+b,0),0);
+const missing=id=>nodes[id].req.filter(parent=>!ranks[parent]);
+const nextCost=id=>nodes[id].cost[ranks[id]];
+function status(id){
+ if(ranks[id]===nodes[id].max)return 'Maks.';
+ if(missing(id).length)return 'Blokada';
+ return nextCost(id)>earned-spent()?'Brak SP':'Dostępny';
+}
+function steps(goal){
+ const found=new Set();
+ function visit(id){if(ranks[id]||found.has(id))return;nodes[id].req.forEach(visit);found.add(id)}
+ visit(goal);return [...found];
+}
+function nodeRow(id){
+ const n=nodes[id];
+ return '<button class="row" data-node="'+id+'" aria-pressed="'+(selected===id)+'"><span aria-hidden="true">'+n.icon+'</span><b>'+n.name+'</b><small>'+ranks[id]+'/'+n.max+' · '+status(id)+(nextCost(id)?' · '+nextCost(id)+' SP':'')+'</small></button>';
+}
+function mapView(){
+ const members=group(color()),xy=[[50,76],[25,44],[75,44],[50,13]];
+ const edges=members.flatMap((id,i)=>nodes[id].req.map(parent=>{
+ const [x,y]=xy[members.indexOf(parent)],[toX,toY]=xy[i];
+ return '<line class="'+(ranks[parent]?'lit':'')+'" x1="'+x+'%" y1="'+y+'%" x2="'+toX+'%" y2="'+toY+'%"/>';
+ }));
+ return '<div class="eyebrow">Mapa specjalizacji</div><h2>'+colors[color()]+'</h2><div class="map"><svg aria-hidden="true">'+edges.join('')+'</svg>'+members.map((id,i)=>{
+ const n=nodes[id];
+ return '<button data-node="'+id+'" aria-pressed="'+(selected===id)+'" class="pin '+(missing(id).length?'locked':'')+'" style="left:'+xy[i][0]+'%;top:'+xy[i][1]+'%"><span class="medal">'+n.icon+'</span><span class="caption">'+n.name+'<small>'+ranks[id]+'/'+n.max+' · '+status(id)+'</small></span></button>';
+ }).join('')+'</div>';
+}
+function ledgerView(){
+ return '<div class="eyebrow">Porównanie wydatków</div><h2>Wszystkie ulepszenia</h2><div class="ledger">'+Object.keys(colors).map(c=>'<h3>'+colors[c]+'</h3>'+group(c).map(nodeRow).join('')).join('')+'</div>';
+}
+function goalView(){
+ const path=steps(target),total=path.reduce((sum,id)=>sum+nextCost(id),0),gap=Math.max(0,total-earned+spent());
+ return '<div class="eyebrow">Planowanie specjalizacji</div><h2>Wybierz cel</h2><div class="goalbar">'+Object.values(goals).map(id=>'<button data-goal="'+id+'" aria-pressed="'+(target===id)+'">'+nodes[id].name+'</button>').join('')+'</div><div class="target"><div class="eyebrow">'+colors[nodes[target].color]+'</div><strong>'+nodes[target].name+'</strong>'+ (path.length?'Pozostały koszt '+total+' SP · '+(gap?'brakuje '+gap+' SP':'w zasięgu'):'Cel osiągnięty')+'</div><div class="route">'+(path.length?path:[target]).map(nodeRow).join('')+'</div><small>Plan obejmuje pierwszą wymaganą rangę każdego węzła.</small>';
+}
+function draw(){
+ const n=nodes[selected],r=ranks[selected],state=status(selected);
+ document.body.style.setProperty('--accent',color()==='green'?'var(--mint)':'var(--blue)');
+ el('balance').textContent=earned-spent();el('spent').textContent='Wydane '+spent()+' / zdobyte '+earned;
+ el('tabs').innerHTML=variant==='A'?Object.keys(colors).map(c=>'<button data-color="'+c+'" aria-pressed="'+(color()===c)+'">'+colors[c]+'</button>').join(''):'';
+ el('context').textContent='Base Board + Stock Board · wspólna pula';
+ el('surface').innerHTML=variant==='A'?mapView():variant==='B'?ledgerView():goalView();
+ el('detail').innerHTML='<div class="eyebrow">'+colors[color()]+' / ranga '+r+' z '+n.max+'</div><div class="crest">'+n.icon+'</div><h2>'+n.name+'</h2><p>'+n.desc+'</p><div class="readout"><small>'+(r===n.max?'Obecny efekt':'Obecnie → po zakupie')+'</small><strong>'+n.value(r)+(r<n.max?' → '+n.value(r+1):'')+'</strong></div><small>'+(n.req.length?'Wymaga rangi 1 · '+n.req.map(id=>(ranks[id]?'✓ ':'○ ')+nodes[id].name).join(' + '):'Węzeł początkowy')+'</small><button class="buy" id="buy" '+(state==='Dostępny'?'':'disabled')+'>'+(state==='Maks.'?'Maksymalna ranga':state==='Blokada'?'Najpierw spełnij wymagania':state==='Brak SP'?'Brakuje '+(nextCost(selected)-earned+spent())+' SP':'Kup rangę '+(r+1)+' · '+nextCost(selected)+' SP')+'</button>';
+ el('effect').textContent=stacks?stacks+' / '+(ranks.stack?2:1)+' stack · ×'+Number((2*(1+ranks.strength*.25)*stacks).toFixed(2))+' · odświeżono do '+(5+ranks.duration)+' s':'Efekt nieaktywny';
+ el('variantLabel').textContent=variant+' · '+variants[variant];
+}
+function cycle(delta){
+ const keys=Object.keys(variants);variant=keys[(keys.indexOf(variant)+delta+3)%3];
+ if(variant==='C'){target=goals[color()];selected=steps(target)[0]||target}
+ const url=new URL(location.href);url.searchParams.set('variant',variant);
+ try{history.replaceState(null,'',url)}catch{location.search=url.search}
+ draw();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.node)selected=b.dataset.node;
+ else if(b.dataset.color)selected=group(b.dataset.color)[0];
+ else if(b.dataset.goal){target=b.dataset.goal;selected=steps(target)[0]||target}
+ else if(b.id==='prev'||b.id==='next'){cycle(b.id==='next'?1:-1);return}
+ else if(b.id==='buy'&&status(selected)==='Dostępny'){ranks[selected]++;el('message').textContent='Kupiono '+nodes[selected].name+' · ranga '+ranks[selected];if(variant==='C')selected=steps(target)[0]||target}
+ else if(b.id==='award'){earned+=3;el('message').textContent='Dodano 3 testowe SP.'}
+ else if(b.id==='pickup'){stacks=Math.min(stacks+1,ranks.stack?2:1);el('message').textContent='Zebrano Points Power-Up.'}
+ else if(b.id==='reset'){ranks=initial();earned=8;stacks=0;selected=variant==='C'?steps(target)[0]:'respawn';el('message').textContent='Przywrócono początek próby.'}
+ draw();
+ const key=['node','color','goal'].find(k=>b.dataset[k]);
+ if(key)document.querySelector('[data-'+key+'="'+b.dataset[key]+'"]')?.focus({preventScroll:true});
+ if(b.id==='buy')document.querySelector('#buy:enabled, [data-node="'+selected+'"][aria-pressed="true"]')?.focus({preventScroll:true});
+});
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}});
+draw();
+</script></body></html>
